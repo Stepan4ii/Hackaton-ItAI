@@ -205,7 +205,7 @@
     <div class="steps">
       <div class="step"><b>1</b><div><h3>Greedy Assignment</h3><p>Match surpluses to deficits. Try several assignments ranked by time or distance per scooter.</p></div></div>
       <div class="step"><b>2</b><div><h3>A*</h3><p>Find paths by time or distance. Use a lower bound from the graph before closures and skip closed edges.</p></div></div>
-      <div class="step"><b>3</b><div><h3>Hill climbing</h3><p>Reorder or exchange transfers. Among complete plans that meet the deadline, minimize distance, then makespan.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Simulated Annealing</h3><p>Start from Greedy, then explore relocations and exchanges with SA. Among complete plans that meet the deadline, minimize distance, then makespan.</p></div></div>
     </div>
   </section>
 
@@ -226,18 +226,18 @@
 
   <section>
     <h2>Results Across 1,000 Scenarios</h2>
-    <p><strong>35.64% less distance than greedy.</strong> Every plan completed within its deadline.</p>
+    <p><strong>Greedy+SA: 36.78% less distance than greedy; Greedy+HC: 35.64%.</strong> Every plan completed within its deadline.</p>
     <table class="numbers">
-      <thead><tr><th>Group</th><th>Scenarios</th><th>Greedy distance, km</th><th>Our distance, km</th><th>Greedy makespan, min</th><th>Our makespan, min</th></tr></thead>
+      <thead><tr><th>Group</th><th>Scenarios</th><th>Greedy distance, km</th><th>Greedy+HC distance, km</th><th>Greedy+SA distance, km</th><th>HC makespan, min</th><th>SA makespan, min</th></tr></thead>
       <tbody>
-        <tr><td>Easy</td><td>331</td><td>6,087.01</td><td>4,725.15</td><td>24.99</td><td>21.89</td></tr>
-        <tr><td>Medium</td><td>330</td><td>23,694.93</td><td>15,906.24</td><td>61.83</td><td>57.37</td></tr>
-        <tr><td>Hard</td><td>330</td><td>71,431.06</td><td>44,503.61</td><td>112.10</td><td>113.96</td></tr>
-        <tr><td>Control</td><td>9</td><td>26.60</td><td>25.20</td><td>5.33</td><td>5.78</td></tr>
-        <tr><td>Total</td><td>1,000</td><td>101,239.60</td><td>65,160.20</td><td>65.71</td><td>63.84</td></tr>
+        <tr><td>Easy</td><td>331</td><td>6,087.01</td><td>4,725.15</td><td>4,666.27</td><td>21.89</td><td>21.75</td></tr>
+        <tr><td>Medium</td><td>330</td><td>23,694.93</td><td>15,906.24</td><td>15,402.19</td><td>57.37</td><td>55.55</td></tr>
+        <tr><td>Hard</td><td>330</td><td>71,431.06</td><td>44,503.61</td><td>43,912.53</td><td>113.96</td><td>116.17</td></tr>
+        <tr><td>Control</td><td>9</td><td>26.60</td><td>25.20</td><td>25.20</td><td>5.78</td><td>5.78</td></tr>
+        <tr><td>Total</td><td>1,000</td><td>101,239.60</td><td>65,160.20</td><td>64,006.19</td><td>63.84</td><td>63.92</td></tr>
       </tbody>
     </table>
-    <p class="context">Distance is the group total and makespan is the average across scenarios. The same evaluator checked both methods with explicit <code>edge_ids</code>.</p>
+    <p class="context">Distance is the group total; makespan is the average across scenarios. SA and HC share a 71,891.35 km best-of-four Greedy initializer; the official Greedy baseline is 101,239.60 km. The same evaluator replayed all 1,000 plans for both methods with explicit <code>edge_ids</code>.</p>
   </section>
 
   <section>
@@ -254,8 +254,8 @@
       <div>
         <h3>Limitations</h3>
         <ul>
-          <li>Greedy search and hill climbing provide no guarantee of global optimality.</li>
-          <li>In the Hard group, mean makespan rose by 1.87 minutes and distance fell by 37.70%.</li>
+          <li>Greedy construction and simulated annealing provide no guarantee of global optimality.</li>
+          <li>In the Hard group, SA mean makespan was 116.17 min versus 112.10 for Greedy and 113.96 for HC.</li>
           <li>Each trip carries one batch between two stations.</li>
         </ul>
       </div>
@@ -277,7 +277,7 @@
       <thead><tr><th>Team member</th><th>Responsibilities and contributions</th></tr></thead>
       <tbody>
         <tr><td>Stepan4ick</td><td>Project bootstrap and MVP-0: repository setup, v2 data model, baseline planner and the first working demo.</td></tr>
-        <tr><td>kkmlmust</td><td>Algorithm design and optimisation: greedy assignment, A* routing with closures, hill-climbing search and benchmark tuning.</td></tr>
+        <tr><td>kkmlmust</td><td>Algorithm design and optimisation: greedy assignment, A* routing with closures, SA/Tabu search and benchmark tuning.</td></tr>
         <tr><td>BratishkaDurovaTg</td><td class="placeholder">Responsibilities and contribution to be filled in.</td></tr>
         <tr><td>quaaow</td><td class="placeholder">Responsibilities and contribution to be confirmed.</td></tr>
         <tr><td>Mikyss</td><td>Backend, frontend and DevOps: solver API, React/Vite UI, interactive canvas map, light/dark themes, CI/CD and server deployment.</td></tr>

@@ -18,7 +18,7 @@
 
 The project takes a `benchmarks_v2` scenario — road network, station stock, targets, vans and service window — and produces a dispatch plan: which scooters each van picks up and drops off, and which roads it travels. The plan is then replayed in a browser, including live detours when a road closes.
 
-- **Planner.** Greedy assignment followed by hill-climbing local search. Distance is optimised first, fleet finish time breaks ties.
+- **Planner.** Greedy assignment followed by Simulated Annealing (SA). Distance is optimised first, fleet finish time breaks ties. The default CLI and API configuration is Greedy+SA; Regret-2 + hill climbing remains available as an alternative.
 - **Routing.** A* over the directed graph with road closures, van capacity, station stock and deadlines.
 - **Playback.** Vans move along explicit edge paths; closures, detours, loads and station counts update over time.
 - **Stress test.** Closes one additional road direction per trial and reports whether the original plan still finishes.
@@ -37,6 +37,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 On PowerShell, set `$env:PYTHONPATH = 'src'` instead.
+
+The planner defaults to Greedy+SA. Pass `--optimizer hill-climb --initial regret` to use Regret-2 + hill climbing instead.
 
 ### Web demo
 
@@ -97,13 +99,21 @@ python3 benchmarks_v2/benchmark.py evaluate \
 
 The solution lists stops and traveled edges. The reroute log records detours. The report includes travel times, distance and route sheets.
 
-Run the whole dataset:
+Reproduce the validated 1,000-scenario Greedy+HC and Greedy+SA comparison:
 
 ```bash
-python3 -m scooter_rebalance.benchmarks benchmarks_v2
+python3 -m scooter_rebalance.full_benchmark --archive benchmarks_v2.zip
 ```
 
-This writes `results/comparison.csv` and `results/summary.json`. Add `--pattern 'edge_*'` for the nine control scenarios. Published numbers are in [docs/benchmark-results.md](docs/benchmark-results.md).
+This writes `results/sa_greedy_1000.csv`, `.json` and `.md`. The runner uses the internal simulator; both 1,000-plan runs were independently replayed through the official evaluator. Published numbers are in [docs/benchmark-results.md](docs/benchmark-results.md), and the preliminary 12-scenario experiments are in [docs/experiments.md](docs/experiments.md).
+
+The older `python3 -m scooter_rebalance.benchmarks benchmarks_v2` command remains as a legacy official-evaluator comparison; it now uses the default optimizer (Greedy+SA).
+
+The 12-scenario initializer/Tabu experiment can be reproduced after extracting the archive:
+
+```bash
+python3 -m scooter_rebalance.meta_benchmark benchmarks_v2/cases
+```
 
 ## Road closure stress test
 
@@ -134,7 +144,7 @@ tests/                   unittest suite, including API tests
 web/                     React + Vite demo
 web/demo/                source scenarios and the preset generator
 web/src/                 UI, canvas map, generated presets
-docs/                    hosting, benchmarks, defense material
+docs/                    hosting, benchmarks, experiments, defense material
 deploy/                  nginx site config and systemd unit
 .github/workflows/       CI/CD
 ```
