@@ -219,7 +219,7 @@ export default function App() {
     <div className="app">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Intro to AI · Innopolis University</p>
+          <p className="eyebrow">Intro to AI · Innopolis University · Dior Armani Envelope</p>
           <h1>Scooter Rebalancing</h1>
           <p className="lede">
             Plan van routes, simulate road closures, and compare the outcomes.
