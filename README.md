@@ -38,6 +38,6 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web
 
 ## Команда и состояние проекта
 
-Команда — Dior Armani Envelope. Задачи и контекст описаны в [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md) и [NOTES.md](NOTES.md).
+Команда — Dior Armani Envelope. Задачи и контекст описаны в [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md) и [NOTES.md](NOTES.md). [Черновик презентации](docs/defense-draft.pdf) и [сценарий защиты](docs/defense-runbook.md) находятся в `docs/`.
 
 Код команды распространяется по [лицензии MIT](LICENSE).

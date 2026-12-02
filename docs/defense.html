@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Dior Armani Envelope — защита хакатона</title>
+  <style>
+    @page { size: 13.33333in 7.5in; margin: 0; }
+    :root {
+      --paper: #f5f4ed;
+      --ink: #172a26;
+      --muted: #465e56;
+      --accent: #136c55;
+      --line: #c9d4c9;
+      font: 20pt/1.35 "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #d3ded7; color: var(--ink); }
+    section {
+      width: 13.33333in; height: 7.5in; position: relative; margin: 14px auto;
+      background: var(--paper); padding: .58in .69in; overflow: hidden;
+      break-after: page;
+    }
+    section:last-child { break-after: auto; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 58pt; letter-spacing: -.055em; line-height: 1.03; }
+    h2 { font-size: 39pt; letter-spacing: -.04em; line-height: 1.1; margin-bottom: .28in; }
+    h3 { font-size: 24pt; letter-spacing: -.02em; margin-bottom: .1in; }
+    p + p { margin-top: .13in; }
+    a { color: var(--accent); }
+    strong { color: var(--accent); }
+    code { font: .85em Consolas, monospace; }
+    footer { position: absolute; bottom: .28in; left: .69in; right: .69in; color: var(--muted); font-size: 11pt; }
+    .cover { display: grid; align-content: center; gap: .26in; background: #153c33; color: #f4f8e9; }
+    .cover p { color: #c9e6d5; max-width: 9.2in; }
+    .cover .team { color: #a6e2c7; font-size: 25pt; font-weight: 650; }
+    .cover footer { color: #b6d5c6; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: .45in; margin-top: .22in; }
+    .columns > div { min-width: 0; }
+    .steps { display: grid; gap: .2in; }
+    .step { display: grid; grid-template-columns: .58in 1fr; gap: .14in; padding-top: .13in; border-top: 1px solid var(--line); }
+    .step > b { color: var(--accent); font-size: 28pt; line-height: 1.1; }
+    .step p { max-width: 10.1in; }
+    .demo { grid-template-columns: 4.65in 1fr; gap: .32in; align-items: start; }
+    .demo p { font-size: 17pt; }
+    .demo figure { margin: 0; min-width: 0; }
+    .demo img { width: 100%; display: block; border-radius: .09in; }
+    figcaption { margin-top: .08in; color: var(--muted); font-size: 13pt; }
+    ul { padding-left: .29in; margin: .12in 0 0; }
+    li { padding-left: .03in; margin-bottom: .12in; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 17pt; margin-top: .19in; font-variant-numeric: tabular-nums; }
+    th, td { padding: .075in .08in; border-bottom: 1px solid var(--line); text-align: left; }
+    thead th { font-size: 14pt; color: var(--muted); vertical-align: bottom; line-height: 1.22; }
+    .numbers th:not(:first-child), .numbers td:not(:first-child) { text-align: right; }
+    .numbers th:first-child { width: 19%; }
+    .numbers tbody tr:last-child { font-weight: 700; }
+    .context { color: var(--muted); font-size: 15pt; margin-top: .17in; }
+    .roster table { margin-top: .09in; }
+    .roster th:first-child { width: 34%; }
+    .roster td { padding-block: .07in; }
+    .placeholder { color: #74462a; }
+    @media print {
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body { background: white; }
+      section { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <p class="team">Dior Armani Envelope</p>
+    <h1>Перераспределение<br>самокатов</h1>
+    <p>Планирование перевозок и перестроение маршрута при перекрытии дороги</p>
+    <footer>Introduction to AI, Innopolis University, 3 декабря 2026 года</footer>
+  </section>
+
+  <section>
+    <h2>Постановка задачи</h2>
+    <p>Перевезти самокаты с парковок с избытком на парковки с дефицитом до начала следующего периода суток.</p>
+    <div class="columns">
+      <div>
+        <h3>Ограничения</h3>
+        <ul>
+          <li>150–200 самокатов и 2–5 фургонов.</li>
+          <li>Каждый фургон начинает пустым. Вместимость — 10 самокатов.</li>
+          <li>Дороги образуют направленный граф. Время проезда зависит от периода суток.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Что считаем</h3>
+        <ul>
+          <li>Суммарный пробег фургонов в километрах.</li>
+          <li>Makespan — время завершения последнего фургона.</li>
+          <li>Полнота плана, вместимость, срок и остаточный дефицит проверяются для каждого сценария.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Планирование и поиск пути</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><div><h3>Жадное назначение</h3><p>Связываем избытки с дефицитами. Проверяем несколько вариантов назначения по времени и пробегу на самокат.</p></div></div>
+      <div class="step"><b>2</b><div><h3>A*</h3><p>Строим путь по минутам или километрам. Нижняя оценка берётся из графа до перекрытий. Закрытые рёбра исключаем при поиске.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Hill climbing</h3><p>Пробуем перестановки и обмены перевозок. Из полных планов в срок выбираем меньший пробег. При равном пробеге выбираем меньший makespan.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Объезд при перекрытии</h2>
+    <div class="columns demo">
+      <div>
+        <p>Фургон заканчивает уже начатый проезд. Если перекрытие затронуло оставшийся путь, A* строит объезд из следующего узла.</p>
+        <p>Симулятор сохраняет момент перестроения, закрытые рёбра и новый путь. Веб-демо показывает этот журнал при воспроизведении.</p>
+        <p><strong>Живой прогон</strong> <code>edge_closure_detour</code>. Оценщик подтверждает 4,90 км, 8,00 мин и нулевой дефицит.</p>
+      </div>
+      <figure>
+        <img src="figures/defense-map.png" alt="Веб-демо. Красный пунктир обозначает перекрытие, голубая линия показывает объезд фургона.">
+        <figcaption>Встроенный сценарий. Перекрытие на 1,4 минуты, перестроение из узла J на 2,4 минуты.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Результаты 1 000 сценариев</h2>
+    <p><strong>На 35,64% меньше километров.</strong> Все планы полные и уложились в сроки.</p>
+    <table class="numbers">
+      <thead><tr><th>Группа</th><th>Сценариев</th><th>Пробег greedy, км</th><th>Наш пробег, км</th><th>Makespan greedy, мин</th><th>Наш makespan, мин</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td>331</td><td>6 087,01</td><td>4 725,15</td><td>24,99</td><td>21,89</td></tr>
+        <tr><td>Medium</td><td>330</td><td>23 694,93</td><td>15 906,24</td><td>61,83</td><td>57,37</td></tr>
+        <tr><td>Hard</td><td>330</td><td>71 431,06</td><td>44 503,61</td><td>112,10</td><td>113,96</td></tr>
+        <tr><td>Контрольные</td><td>9</td><td>26,60</td><td>25,20</td><td>5,33</td><td>5,78</td></tr>
+        <tr><td>Всего</td><td>1 000</td><td>101 239,60</td><td>65 160,20</td><td>65,71</td><td>63,84</td></tr>
+      </tbody>
+    </table>
+    <p class="context">Пробег суммируется, makespan усредняется по сценариям. Оба метода проверены одним оценщиком с явными <code>edge_ids</code>.</p>
+  </section>
+
+  <section>
+    <h2>Плюсы и ограничения</h2>
+    <div class="columns">
+      <div>
+        <h3>Плюсы</h3>
+        <ul>
+          <li>Оценщик проверяет каждый предъявленный путь и фактическое время въезда на дорогу.</li>
+          <li>Журнал объездов и маршрутные листы показывают решения по каждому фургону.</li>
+          <li>984 сценария дали меньший пробег, 16 — такой же.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ограничения</h3>
+        <ul>
+          <li>Жадный поиск и hill climbing дают эвристическое решение. Глобальный оптимум не доказан.</li>
+          <li>В Hard средний makespan выше на 1,87 минуты. Пробег в этой группе ниже на 37,70%.</li>
+          <li>Один рейс везёт партию с одной парковки на другую.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Дальнейшая работа</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><div><h3>Погрузка и выгрузка в нескольких зонах</h3><p>Объединять совместимые партии в одном рейсе и проверять ёмкость на каждой остановке.</p></div></div>
+      <div class="step"><b>2</b><div><h3>Измерение качества оптимизации</h3><p>Решить малые сценарии точно и измерить разрыв между эвристикой и оптимумом.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Проверка с новыми событиями</h3><p>Подавать перекрытия в симуляцию извне и измерять задержку перестроения и остаток до срока.</p></div></div>
+    </div>
+  </section>
+
+  <section class="roster">
+    <h2>Команда и исходники</h2>
+    <table>
+      <thead><tr><th>Участник</th><th>Фактические обязанности и вклад</th></tr></thead>
+      <tbody>
+        <tr><td>Stepan4ick</td><td class="placeholder">[Подтвердить вклад]</td></tr>
+        <tr><td>kkmlmust</td><td class="placeholder">[Подтвердить вклад]</td></tr>
+        <tr><td>BratishkaDurovaTg</td><td class="placeholder">[Подтвердить вклад]</td></tr>
+        <tr><td>quaaow</td><td class="placeholder">[Подтвердить вклад]</td></tr>
+        <tr><td class="placeholder">[Пятый участник]</td><td class="placeholder">[Подтвердить вклад]</td></tr>
+      </tbody>
+    </table>
+    <p class="context">Рабочие исходники в <a href="https://github.com/Stepan4ick/Hackaton-ItAI">GitHub</a>. <span class="placeholder">[Добавить ссылку GitLab для сдачи]</span></p>
+    <p class="context">Для оценки использован общий комплект <code>benchmarks_v2</code>. Веб-демо входит в прототип.</p>
+  </section>
+</body>
+</html>
