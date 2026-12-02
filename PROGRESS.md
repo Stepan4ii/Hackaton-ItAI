@@ -7,7 +7,7 @@ Updated December 2, 2026.
 - Reviewed the lecture, evaluation rules, benchmark README, and visualizer guide.
 - Agreed on GitHub for development, Python for the solver, HTML, CSS, and JavaScript for the demo, and MIT for the team's code.
 - Created the scaffold, project notes, and GitHub Actions workflow. Initialized `main` in `HACKATON`. The Python package compiled and passed its import test.
-- Configured `origin` for `Stepan4ick/Hackaton-ItAI`, confirmed the repository was private, and pushed `main`. The owner reported adding the three known teammates.
+- Configured `origin` for `Stepan4ick/Hackaton-ItAI`, confirmed the repository was private, and pushed `main`. The owner reported adding all four teammates as collaborators.
 - Implemented v2 parsing, greedy transfer assignment, A*, closure simulation, and exports for paths, route sheets, and reroutes. The official evaluator confirmed a complete plan for `edge_closure_detour` at 4.90 km and 8.00 minutes. The solver logged one detour.
 - Added hill climbing and evaluated all 1,000 scenarios independently. All plans were complete. Total distance fell by 35.64% against `greedy`. Mean makespan in Hard cases increased by 1.87 minutes. See [benchmark results](docs/benchmark-results.md).
 - Built the web demo for van loads, road events, and route sheets. The official evaluator checked the built-in scenario. Chrome checks covered file uploads, playback, and mobile layout.
