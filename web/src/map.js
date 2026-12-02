@@ -196,9 +196,10 @@ export function drawMap(canvas, {model, minute, congestedEdgeIds}) {
   const context = canvas.getContext("2d");
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
-  if (!model) return;
+  if (!model) return [];
 
   const colours = theme(canvas);
+  const targets = [];
   const view = projection(model, width, height);
   const positions = view.positions;
   drawGrid(context, width, height, view, colours);
@@ -235,16 +236,27 @@ export function drawMap(canvas, {model, minute, congestedEdgeIds}) {
   const labelled = new Set();
   for (const [id, station] of model.stations) {
     const [x, y] = positions.get(station.node_id);
+    const node = model.nodes.get(station.node_id);
     dot(context, x, y, 7, colours.node);
     dot(context, x, y, 3.5, colours.nodeCore);
     labelled.add(station.node_id);
+    targets.push({
+      key: `node:${station.node_id}`, x, y, radius: 14, title: id,
+      lines: [`Station · node ${station.node_id}`, `Stock ${parked.get(id)} / ${station.target}`],
+      coords: coordinateLine(node?.x_km, node?.y_km),
+    });
     if (model.stations.size <= 24) {
       stationLabel(context, colours, id, parked.get(id), station.target, x, y, width, height);
     }
   }
   for (const [id, [x, y]] of positions) {
     if (labelled.has(id)) continue;
+    const node = model.nodes.get(id);
     dot(context, x, y, 3, colours.node);
+    targets.push({
+      key: `node:${id}`, x, y, radius: 10, title: id,
+      lines: ["Network node"], coords: coordinateLine(node?.x_km, node?.y_km),
+    });
     if (model.nodes.size <= 10) {
       mapLabel(context, id, x, y - 11, width, colours.label, "600 11px ui-sans-serif, system-ui, sans-serif",
         colours.halo);
@@ -276,10 +288,30 @@ export function drawMap(canvas, {model, minute, congestedEdgeIds}) {
       dot(context, markerX, y, 9.5, colours.halo);
       dot(context, markerX, y, 7, item.truck.colour);
       dot(context, markerX, y, 2, colours.markerCore);
+      const lastStop = item.truck.stops.findLast
+        ? item.truck.stops.findLast((stop) => stop.time <= minute + epsilon)
+        : [...item.truck.stops].reverse().find((stop) => stop.time <= minute + epsilon);
+      const load = lastStop ? lastStop.load : item.truck.initial_load;
+      const status = !item.truck.stops.length ? "Idle"
+        : minute >= item.truck.time ? "Finished" : minute === 0 ? "Ready" : "En route";
+      targets.push({
+        key: `truck:${item.truck.id}`, x: markerX, y, radius: 13, title: item.truck.name,
+        lines: [`${item.truck.id} · ${load}/${item.truck.capacity} on board`, status],
+        coords: coordinateLine(
+          (markerX - view.offsetX) / view.scale + view.minX,
+          (y - view.offsetY) / view.scale + view.minY,
+        ),
+      });
     }
     const label = group.length === 1 ? truck.name : `${group.length} vans`;
     const labelOffset = width < 420 ? 32 : 23;
     mapLabel(context, label, center, y + labelOffset, width, colours.label,
       "700 11px ui-sans-serif, system-ui, sans-serif", colours.halo);
   }
+  return targets;
+}
+
+function coordinateLine(x, y) {
+  const parts = [x, y].map((value) => Number.isFinite(value) ? value.toFixed(2) : "—");
+  return `x ${parts[0]} · y ${parts[1]} km`;
 }

@@ -56,7 +56,7 @@ npm run dev
 # http://localhost:5173
 ```
 
-Vite proxies `/api` to the local solver. The Road closure preset loads automatically. Switch between the four built-in scenarios, press **Play**, or scrub the timeline. **Import** uploads one scenario JSON, sends it to the solver, and displays the returned routes and reroutes. **Details** opens route sheets and the closure stress test.
+Vite proxies `/api` to the local solver. The Road closure preset loads automatically. Switch between the four built-in scenarios, press **Play**, or scrub the timeline. Hover a station or van dot for its node, stock/load and map coordinates. **Import** uploads one scenario JSON, sends it to the solver, and displays the returned routes and reroutes. **Details** opens route sheets and the closure stress test.
 
 To build the static site:
 
