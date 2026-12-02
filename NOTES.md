@@ -26,7 +26,7 @@
 - Open changes to `main` through a pull request. The working branch has been pushed. The pull request and branch protection are pending confirmation. On GitHub Free, a private repository requires the team to follow the pull request workflow by agreement. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
 - The `Python checks` workflow runs on pushes to `main` and pull requests into `main`. Four tests passed locally. The remote Actions status was not independently checked.
 - The planned repository topics are `hackathon`, `scooter-rebalancing`, and `routing`.
-- The owner reported that the submission GitLab project does not exist yet. Keep it private until the deadline and make it public afterward.
+- The owner confirmed that GitHub is accepted for submission. Use the existing repository. Keep it private until the deadline and make it public afterward.
 
 ## Formats and verification
 
@@ -46,11 +46,11 @@
 
 ## Web demo
 
-- The project has its own HTML, CSS, and JavaScript page. The file formats follow the visualizer guide. The built-in scenario in `web/demo/` was created for the project. Its solution and reroute log come from the Python solver.
-- Open `web/index.html` directly from disk. A classic script loads the built-in data from `demo/bundle.js` without a network request. After editing the demo JSON files, run `python web/demo/build_bundle.py` from the repository root and commit the regenerated bundle with the fixtures.
+- The file formats follow the visualizer guide. Four presets use the same Riverside map to demonstrate a closure, open roads, a capacity limit, or evening traffic. The Python solver produces the routes and reroute logs. The chooser, map, and run summary are visible on startup. File imports and route sheets open on demand.
+- Open `web/index.html` directly from disk. A classic script loads `demo/bundle.js` without a network request. After changing the base scenario or its variants, set `PYTHONPATH` to `src` and run `python web/demo/build_bundle.py` from the repository root. Commit the regenerated bundle with its sources.
 - Browser checks covered file imports, reroute playback, seeking and resetting, a mobile viewport, and invalid JSON. The Playwright skill and the bundled Playwright library with Chrome were used without installing additional tools.
 
 ## Defense
 
-- The confirmed team name is Dior Armani Envelope. The editable slides have placeholders for the fifth team member, actual contributions, and GitLab URL.
+- The team is Dior Armani Envelope. The editable slides link to the submission repository on GitHub and have placeholders for the fifth team member and actual contributions.
 - The [draft PDF](docs/defense-draft.pdf) is exported from the [HTML slides](docs/defense.html) with Chrome through Playwright. The Presentations and PDF skills informed layout and verification. Poppler renders all eight pages for visual checks. The [defense runbook](docs/defense-runbook.md) includes `edge_closure_detour`.

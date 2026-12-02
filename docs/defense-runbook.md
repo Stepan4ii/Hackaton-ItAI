@@ -1,10 +1,10 @@
 # Dior Armani Envelope Defense
 
-Open the [editable slides](defense.html) in a browser. Before exporting, fill in the fifth team member and confirm everyone's contribution. Record any inactive team members as such. Add the GitLab repository link, then print to PDF with backgrounds, the CSS page size, and headers and footers turned off. Use the team name for the Moodle PDF filename.
+Open the [editable slides](defense.html) in a browser. Before exporting, fill in the fifth team member and confirm everyone's contribution. Record any inactive team members as such. The slides link to the submission repository on GitHub. Print to PDF with backgrounds, the CSS page size, and headers and footers turned off. Use the team name for the Moodle PDF filename.
 
 ## Prepare the live demo
 
-Open `web/index.html` in a browser to play the built-in scenario. To prepare the official control scenario for the defense, generate and verify its solution and log first.
+Open `web/index.html` in a browser. Road closure is the default scenario. Open roads shows the same demand without the closure. To prepare the official control scenario for the defense, generate and verify its solution and log first.
 
 ```powershell
 $env:PYTHONPATH = 'src'
@@ -12,7 +12,7 @@ python -m scooter_rebalance benchmarks_v2/cases/edge_closure_detour.json --outpu
 python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_detour.json results/detour.solution.json
 ```
 
-In `web/index.html`, select **Clear log** to remove the built-in example log. Load `edge_closure_detour.json`, `detour.solution.json`, and `detour.reroutes.json`. Verify 4.90 km, 8.00 minutes, zero remaining deficit, and one reroute. Select **Play**. Road X-D closes at minute one. At minute two, van v0 reaches X and takes the X-C-D detour. At the end, show the station counts, empty vans, and route sheets.
+In `web/index.html`, open **Import files**. Load `edge_closure_detour.json`, `detour.solution.json`, and `detour.reroutes.json`. Close the import panel and verify 4.90 km, 8.00 minutes, zero remaining deficit, and one reroute. Select **Play**. Road X-D closes at minute one. At minute two, the first van reaches X and takes the X-C-D detour. At the end, show the station counts, empty vans, and route sheets.
 
 ## Ten-minute schedule
 
@@ -29,12 +29,4 @@ A five-minute Q&A follows the talk.
 
 ## Source repository for submission
 
-After merging the feature branch on GitHub, create an empty private project on GitLab. Replace the example URL with the project URL.
-
-```powershell
-git fetch origin main
-git remote add gitlab https://gitlab.com/NAMESPACE/PROJECT.git
-git push gitlab refs/remotes/origin/main:refs/heads/main
-```
-
-Add the GitLab link to the last slide. The hackathon requires the submission repository to stay private until the deadline and become public afterward.
+The last slide links to [Stepan4ick/Hackaton-ItAI](https://github.com/Stepan4ick/Hackaton-ItAI). Merge the feature branch into `main` before submitting. Keep the repository private until the deadline and make it public afterward.

@@ -14,17 +14,19 @@ Updated December 2, 2026.
 - Prepared an eight-slide deck, draft PDF, and 10-minute defense runbook for Dior Armani Envelope. Code and materials are in `feat/routing-prototype`.
 - Translated the project files, demo data, and defense materials into English.
 - Added direct opening of `web/index.html` with automatic loading of the built-in demo.
+- Simplified the web layout and added four selectable scenarios. The official evaluator confirmed complete plans for all four.
+- Confirmed with the owner that the existing GitHub repository will be used for submission. Updated the defense materials with the GitHub link.
 
 ## In progress
 
-- Confirming the team details and GitLab project for submission.
+- Confirming team details for the submission slides.
 
 ## Remaining
 
 - Open the pull request into `main` and check CI and branch settings on GitHub.
 - Confirm the participants' actual contributions and update the slides.
-- Copy the code to GitLab, link it in the slides, and change visibility after the deadline.
+- Use the GitHub repository linked in the slides and make it public after the deadline.
 
 ## Blockers
 
-- The owner manages GitHub settings in the browser. The `gh` CLI is unavailable. The remaining teammate's username, participant contributions, and GitLab URL are pending. The draft deck has placeholders for those details.
+- The owner manages GitHub settings in the browser. The `gh` CLI is unavailable. The remaining teammate's username and participant contributions are pending. The draft deck has placeholders for those details.

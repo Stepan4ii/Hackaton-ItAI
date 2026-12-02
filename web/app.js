@@ -3,11 +3,14 @@
 const byId = (id) => document.getElementById(id);
 const canvas = byId("map");
 const context = canvas.getContext("2d");
-const colours = ["#6de0bd", "#f7c476", "#b8a7fa", "#82bdff", "#f9a6c2"];
+const colours = ["#167755", "#3452be", "#8d4eaa", "#af5a26", "#166d83"];
+const fileKeys = ["case", "solution", "reroutes"];
 const format = new Intl.NumberFormat("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const periodLabels = {morning: "morning", daytime: "daytime", evening: "evening", night: "night"};
 const epsilon = 1e-9;
 const selected = {};
+const presetButtons = new Map();
+let activePreset = null;
 let model = null;
 let viewRows = {trucks: [], events: []};
 let minute = 0;
@@ -99,7 +102,7 @@ function readTimeline(scenario, solution, log) {
       visits.push(visit);
       return visit;
     });
-    return {...truck, finalNode: node, finalLoad: load, segments, stops, time, distance,
+    return {...truck, name: "Van " + (position + 1), finalNode: node, finalLoad: load, segments, stops, time, distance,
       colour: colours[position % colours.length]};
   });
   visits.sort((a, b) => a.time - b.time || (a.truck < b.truck ? -1 : Number(a.truck > b.truck)));
@@ -120,7 +123,7 @@ function readTimeline(scenario, solution, log) {
   });
   const time = Math.max(0, ...fleet.map((truck) => truck.time));
   const end = Math.max(time, 0, ...closures.map((event) => event.at_minute));
-  return {scenario, nodes, network, stations, fleet, visits, closedSince, reroutes, deficit, time, end,
+  return {scenario, nodes, roads, network, stations, fleet, visits, closedSince, reroutes, deficit, time, end,
     distance: fleet.reduce((total, truck) => total + truck.distance, 0),
     complete: deficit === 0 && fleet.every((truck) => truck.finalLoad === 0),
     events: [...closures, ...reroutes].sort((a, b) => a.at_minute - b.at_minute)};
@@ -145,7 +148,7 @@ function setupDetails() {
 
   for (const truck of model.fleet) {
     const summary = node("div", "", "truck");
-    const label = node("span", truck.id, "truck-name");
+    const label = node("span", truck.name, "truck-name");
     label.style.setProperty("--truck-color", truck.colour);
     const load = node("span", "", "truck-load");
     summary.append(label, load);
@@ -154,11 +157,14 @@ function setupDetails() {
 
     const details = node("article", "", "route");
     const metrics = format.format(truck.distance) + " km · " + format.format(truck.time) + " min";
-    details.append(node("h3", truck.id), node("p", metrics));
+    details.append(node("h3", truck.name + " (" + truck.id + ")"), node("p", metrics));
     if (truck.stops.length) {
       const list = node("ol");
       for (const stop of truck.stops) {
-        const actions = [stop.pickup ? "+" + stop.pickup : "", stop.drop ? "−" + stop.drop : ""].filter(Boolean);
+        const actions = [
+          stop.pickup ? "Pick up " + stop.pickup : "",
+          stop.drop ? "Drop off " + stop.drop : "",
+        ].filter(Boolean);
         const title = stop.station + (actions.length ? " · " + actions.join(" / ") : "");
         const item = node("li", title);
         item.append(node("small", (stop.edges.join(" → ") || "At the current node") +
@@ -172,11 +178,19 @@ function setupDetails() {
     routes.append(details);
   }
 
-  if (!model.events.length) events.append(node("li", "No events in this scenario."));
+  if (!model.events.length) events.append(node("li", "No closures or reroutes."));
   for (const event of model.events) {
-    const description = event.kind === "closure"
-      ? "Closure: " + event.edge_ids.join(", ")
-      : event.truck_id + " · rerouted from " + event.node_id + ": " + event.new_edge_ids.join(" → ");
+    let description;
+    if (event.kind === "closure") {
+      const roads = new Set(event.edge_ids.map((id) => {
+        const road = model.roads.get(id);
+        return road ? [road.from, road.to].sort().join("–") : id;
+      }));
+      description = "Road closed at " + Array.from(roads).join(", ");
+    } else {
+      const van = model.fleet.find((truck) => truck.id === event.truck_id);
+      description = van.name + " takes a detour from " + event.node_id;
+    }
     const item = node("li", format.format(event.at_minute) + " min · " + description);
     item.dataset.kind = event.kind;
     events.append(item);
@@ -222,6 +236,17 @@ function dot(x, y, radius, colour) {
   context.fill();
 }
 
+function mapLabel(text, x, y, width, colour, font) {
+  context.font = font;
+  const textWidth = context.measureText(text).width;
+  const left = x + textWidth + 12 <= width ? x + 8 : Math.max(4, x - textWidth - 8);
+  context.lineWidth = 3;
+  context.strokeStyle = "#f0f5f0";
+  context.fillStyle = colour;
+  context.strokeText(text, left, y, width - left - 4);
+  context.fillText(text, left, y, width - left - 4);
+}
+
 function drawMap() {
   const {width, height} = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -233,14 +258,20 @@ function drawMap() {
   context.clearRect(0, 0, width, height);
   if (!model) return;
   const positions = layout(width, height);
-  const highlighted = new Set(model.reroutes.filter((event) => event.at_minute <= minute &&
-    event.at_minute + 2.5 >= minute).flatMap((event) => event.new_edge_ids));
+  const highlighted = new Set(model.reroutes.filter((event) => event.at_minute <= minute + epsilon)
+    .flatMap((event) => event.new_edge_ids));
+  const congested = new Set(activePreset?.congestedEdgeIds);
+  const activeSegments = model.fleet.map((truck) =>
+    truck.segments.find((segment) => segment.start <= minute && minute < segment.end));
   for (const edges of model.network.values()) {
     const {from, to} = edges[0];
     const closed = edges.some((edge) => model.closedSince.get(edge.id) <= minute + epsilon);
     const detour = edges.some((edge) => highlighted.has(edge.id));
-    const colour = closed ? "#ff8b79" : detour ? "#77dcf7" : "#526579";
-    line(positions.get(from), positions.get(to), colour, closed || detour ? 2.5 : 1.5, closed);
+    const traffic = edges.some((edge) => congested.has(edge.id));
+    const active = activeSegments.findIndex((segment) => segment && edges.includes(segment.edge));
+    const colour = closed ? "#ab3d2c" : detour ? "#6a4fb7" : traffic ? "#9c610a"
+      : active >= 0 ? model.fleet[active].colour : "#a8b8ae";
+    line(positions.get(from), positions.get(to), colour, closed || detour || traffic || active >= 0 ? 3 : 1.75, closed);
   }
   const parked = new Map(Array.from(model.stations, ([id, station]) => [id, station.available]));
   for (const visit of model.visits) {
@@ -250,22 +281,24 @@ function drawMap() {
   const labelled = new Set();
   for (const [id, station] of model.stations) {
     const [x, y] = positions.get(station.node_id);
-    dot(x, y, 5, "#a9bac7");
+    dot(x, y, 7, "#fff");
+    dot(x, y, 4, "#52645d");
     labelled.add(station.node_id);
     if (model.stations.size <= 24) {
-      context.font = "12px system-ui";
-      context.fillStyle = "#eef4f7";
-      const label = id + "  " + parked.get(id) + "/" + station.target;
-      const labelWidth = context.measureText(label).width;
-      const labelX = x + labelWidth + 12 <= width ? x + 8 : Math.max(4, x - labelWidth - 8);
-      context.fillText(label, labelX, y - 8, width - labelX - 4);
+      const amount = parked.get(id);
+      const label = id + "  " + amount + "/" + station.target;
+      const colour = amount < station.target ? "#8f3526" : "#243a31";
+      mapLabel(label, x, y - 10, width, colour, "600 12px system-ui");
     }
   }
   for (const [id, [x, y]] of positions) {
-    if (!labelled.has(id)) dot(x, y, 3, "#718398");
+    if (labelled.has(id)) continue;
+    dot(x, y, 3, "#778b80");
+    if (model.nodes.size <= 10) mapLabel(id, x, y - 7, width, "#52645d", "11px system-ui");
   }
-  for (const truck of model.fleet) {
-    const active = truck.segments.find((segment) => segment.start <= minute && minute < segment.end);
+  const groupedVans = new Map();
+  for (const [index, truck] of model.fleet.entries()) {
+    const active = activeSegments[index];
     let [x, y] = positions.get(minute < truck.time ? truck.start_node_id : truck.finalNode);
     if (active) {
       const from = positions.get(active.edge.from);
@@ -274,22 +307,27 @@ function drawMap() {
       x = from[0] + (to[0] - from[0]) * part;
       y = from[1] + (to[1] - from[1]) * part;
     }
-    dot(x, y, 8, "#101922");
-    dot(x, y, 6, truck.colour);
-    context.font = "bold 12px system-ui";
-    context.fillStyle = truck.colour;
-    context.fillText(truck.id, x + 9, y + 13);
+    const positionKey = Math.round(x / 8) + ":" + Math.round(y / 8);
+    const groupIndex = groupedVans.get(positionKey) || 0;
+    groupedVans.set(positionKey, groupIndex + 1);
+    const offset = groupIndex * 12;
+    const markerX = x + offset + 8 < width ? x + offset : x - offset;
+    dot(markerX, y, 8, "#fff");
+    dot(markerX, y, 6, truck.colour);
+    const labelY = groupIndex ? y - 22 - groupIndex * 12 : y + 17;
+    mapLabel(truck.name, x, Math.max(12, labelY), width, truck.colour, "700 11px system-ui");
   }
 }
 
 function render() {
-  byId("clock").textContent = format.format(minute) + " min";
+  byId("clock").textContent = format.format(minute) + " / " + format.format(model?.end || 0) + " min";
   byId("seek").value = minute;
   for (const {truck, load} of viewRows.trucks) {
     const previous = truck.stops.findLast((stop) => stop.time <= minute + epsilon);
     const amount = previous ? previous.load : truck.initial_load;
-    const state = !truck.stops.length ? "Idle" : minute >= truck.time ? "Finished" : "En route";
-    load.textContent = amount + "/" + truck.capacity + " · " + state;
+    const state = !truck.stops.length ? "Idle" : minute >= truck.time ? "Finished"
+      : minute === 0 ? "Ready" : "En route";
+    load.textContent = amount + "/" + truck.capacity + " on board · " + state;
   }
   for (const {event, item} of viewRows.events) {
     item.dataset.active = String(event.at_minute <= minute + epsilon);
@@ -322,12 +360,11 @@ function refresh() {
   stopPlayback();
   minute = 0;
   model = null;
-  byId("clear-log").hidden = !selected.reroutes;
+  byId("clear-log").hidden = Boolean(activePreset) || !selected.reroutes;
   if (selected.case && selected.solution) {
     try {
       model = readTimeline(selected.case, selected.solution, selected.reroutes);
-      setStatus(model.complete ? "Plan complete. Every station reached its target." : "The plan leaves rebalancing incomplete.",
-        !model.complete);
+      setStatus("");
     } catch (error) {
       setStatus(error.message, true);
     }
@@ -337,10 +374,15 @@ function refresh() {
   const canPlay = Boolean(model?.end);
   byId("play").disabled = byId("reset").disabled = byId("seek").disabled = !canPlay;
   byId("seek").max = model?.end || 0;
-  byId("scenario").textContent = model
-    ? model.scenario.id + " · " + (periodLabels[model.scenario.period] || model.scenario.period) +
+  byId("scenario").textContent = activePreset?.description ?? (model
+    ? "Imported scenario " + model.scenario.id + " · " + (periodLabels[model.scenario.period] || model.scenario.period) +
       " · deadline " + model.scenario.deadline_minutes + " min"
-    : "Load a scenario and a solution to view the routes.";
+    : "Choose an example or import a scenario and solution from disk.");
+  byId("traffic-legend").hidden = !activePreset?.congestedEdgeIds.length;
+  const result = byId("plan-result");
+  result.hidden = !model;
+  result.textContent = model?.complete ? "Complete plan" : "Incomplete plan";
+  result.toggleAttribute("data-incomplete", model && !model.complete);
   byId("distance").textContent = model ? format.format(model.distance) + " km" : "—";
   byId("makespan").textContent = model ? format.format(model.time) + " min" : "—";
   byId("deficit").textContent = model ? String(model.deficit) : "—";
@@ -349,22 +391,44 @@ function refresh() {
   render();
 }
 
-function loadDemo() {
-  if (typeof builtInDemo === "undefined") {
-    setStatus("Could not load the built-in demo. Select the scenario and solution JSON files.", true);
-    return;
+function loadPreset(preset) {
+  activePreset = preset;
+  for (const [item, button] of presetButtons) {
+    button.setAttribute("aria-pressed", String(item === preset));
   }
-  for (const [key, data] of Object.entries(builtInDemo)) {
+  for (const key of fileKeys) {
     byId(key).value = "";
-    selected[key] = data;
+    selected[key] = preset[key];
   }
+  byId("import-panel").open = false;
   refresh();
 }
 
-for (const key of ["case", "solution", "reroutes"]) {
+function setupPresets() {
+  if (typeof demoPresets === "undefined" || !demoPresets.length) {
+    setStatus("Could not load the built-in demo. Select the scenario and solution JSON files.", true);
+    return;
+  }
+  for (const preset of demoPresets) {
+    const button = node("button", preset.label);
+    button.type = "button";
+    button.addEventListener("click", () => loadPreset(preset));
+    presetButtons.set(preset, button);
+    byId("presets").append(button);
+  }
+  loadPreset(demoPresets[0]);
+}
+
+for (const key of fileKeys) {
   byId(key).addEventListener("change", async (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    if (activePreset) {
+      activePreset = null;
+      for (const button of presetButtons.values()) button.setAttribute("aria-pressed", "false");
+      for (const key of fileKeys) delete selected[key];
+      refresh();
+    }
     try {
       const content = await file.text();
       if (event.target.files[0] !== file) return;
@@ -378,7 +442,6 @@ for (const key of ["case", "solution", "reroutes"]) {
     }
   });
 }
-byId("demo").addEventListener("click", loadDemo);
 byId("clear-log").addEventListener("click", () => {
   delete selected.reroutes;
   byId("reroutes").value = "";
@@ -405,4 +468,4 @@ byId("seek").addEventListener("input", (event) => {
   render();
 });
 new ResizeObserver(drawMap).observe(canvas);
-loadDemo();
+setupPresets();

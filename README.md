@@ -28,9 +28,9 @@ Run `python -m scooter_rebalance.benchmarks benchmarks_v2` to generate `results/
 
 ## Web demo
 
-Open `web/index.html` in a browser and select **Play**. The built-in scenario loads automatically from the project folder. The road closes at minute 1.4. At minute 2.4, the van reaches a junction and takes a detour. The plan finishes in 7.50 minutes and covers 6.50 km.
+Open `web/index.html` in a browser, choose a scenario, and select **Play**. The Road closure preset loads automatically. The road closes at minute 1.4 and the van takes a detour from the junction at minute 2.4. Compare it with Open roads, Capacity limit, and Evening traffic.
 
-To play back a benchmark, select its scenario, solution, and reroute log. Course materials and generated run results are kept out of Git.
+To play back a benchmark, open **Import files** and select its scenario, solution, and reroute log. Open **Route sheets** for the full stop sequence. Course materials and generated run results are kept out of Git.
 
 ## Team and project status
 

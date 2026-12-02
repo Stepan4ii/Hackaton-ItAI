@@ -11,40 +11,44 @@
 <body>
   <main>
     <header class="page-header">
-      <div>
-        <h1>Scooter Rebalancing</h1>
-        <p id="scenario">Load a scenario and a solution to view the routes.</p>
-      </div>
-      <button id="demo" class="secondary" type="button">Load demo</button>
+      <h1>Scooter Rebalancing</h1>
+      <details id="import-panel" class="import-panel">
+        <summary>Import files</summary>
+        <div class="files">
+          <label>Scenario<input id="case" type="file" accept=".json,application/json"></label>
+          <label>Solution<input id="solution" type="file" accept=".json,application/json"></label>
+          <div>
+            <label>Reroute log <small>optional</small><input id="reroutes" type="file" accept=".json,application/json"></label>
+            <button id="clear-log" class="plain" type="button" hidden>Clear log</button>
+          </div>
+        </div>
+      </details>
     </header>
 
-    <section class="files" aria-label="Scenario files">
-      <label>Scenario<input id="case" type="file" accept=".json,application/json"></label>
-      <label>Solution<input id="solution" type="file" accept=".json,application/json"></label>
-      <div>
-        <label>Reroute log <small>optional</small><input id="reroutes" type="file" accept=".json,application/json"></label>
-        <button id="clear-log" class="secondary clear-log" type="button" hidden>Clear log</button>
-      </div>
+    <section class="scenario-picker" aria-labelledby="scenario-heading">
+      <h2 id="scenario-heading">Choose a scenario</h2>
+      <div id="presets" class="presets" role="group" aria-labelledby="scenario-heading"></div>
+      <p id="scenario">Choose an example or import a scenario and solution from disk.</p>
       <p id="status" role="status"></p>
-    </section>
-
-    <section class="metrics" aria-label="Route totals">
-      <div><span>Distance</span><strong id="distance">—</strong></div>
-      <div><span>Completion time</span><strong id="makespan">—</strong></div>
-      <div><span>Remaining deficit</span><strong id="deficit">—</strong></div>
-      <div><span>Reroutes</span><strong id="reroute-count">—</strong></div>
     </section>
 
     <div class="workspace">
       <section class="panel map-panel">
         <div class="panel-header">
-          <h2>Route map</h2>
-          <div class="legend"><span class="road">Road</span><span class="closed">Road closure</span><span class="detour">Detour</span></div>
+          <div>
+            <h2>Route map</h2>
+            <p class="map-note">Station labels show current stock / target.</p>
+          </div>
+          <div class="legend">
+            <span class="closed">Closed road</span>
+            <span class="detour">Detour</span>
+            <span id="traffic-legend" class="traffic" hidden>Heavy traffic</span>
+          </div>
         </div>
         <canvas id="map" aria-label="Road network and van positions"></canvas>
         <div class="controls">
           <button id="play" class="primary" type="button" disabled>Play</button>
-          <button id="reset" class="secondary" type="button" disabled>Reset</button>
+          <button id="reset" class="plain" type="button" disabled>Reset</button>
           <label class="sr-only" for="seek">Simulation time</label>
           <input id="seek" type="range" min="0" max="0" step="0.01" value="0" disabled>
           <output id="clock" for="seek">0.00 min</output>
@@ -57,19 +61,25 @@
       </section>
 
       <aside class="panel activity">
-        <div class="panel-header"><h2>Simulation activity</h2></div>
-        <div id="fleet" class="fleet"></div>
+        <div class="panel-header"><h2>Run summary</h2><span id="plan-result" class="plan-result" hidden></span></div>
+        <dl class="metrics">
+          <div><dt>Total distance</dt><dd id="distance">—</dd></div>
+          <div><dt>Finish time</dt><dd id="makespan">—</dd></div>
+          <div><dt>Final deficit</dt><dd id="deficit">—</dd></div>
+          <div><dt>Reroutes</dt><dd id="reroute-count">—</dd></div>
+        </dl>
+        <div class="fleet-section"><h3>Vans</h3><div id="fleet" class="fleet"></div></div>
         <div class="event-section">
-          <h3>Closures and reroutes</h3>
+          <h3>Road events</h3>
           <ol id="events"></ol>
         </div>
       </aside>
     </div>
 
-    <section class="panel routes-panel">
-      <div class="panel-header"><h2>Route sheets</h2></div>
+    <details class="panel routes-panel">
+      <summary>Route sheets</summary>
       <div id="routes" class="routes"></div>
-    </section>
+    </details>
   </main>
 </body>
 </html>
