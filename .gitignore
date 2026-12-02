@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+
+/benchmarks_v2.zip
+/benchmarks_v2/
+/Week 14 Lecture Slides.pdf
+/uniform_rules_for_everyone.txt
+/VIZUALIZATOR_GUIDE.md
+/VIZUALIZATOR_GUIDE (2).md
+/vizualizator.html
+/vizualizator (2).html
+/results/
