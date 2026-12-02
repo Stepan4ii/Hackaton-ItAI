@@ -22,7 +22,7 @@ The project takes a `benchmarks_v2` scenario — road network, station stock, ta
 - **Routing.** A* over the directed graph with road closures, van capacity, station stock and deadlines.
 - **Playback.** Vans move along explicit edge paths; closures, detours, loads and station counts update over time.
 - **Stress test.** Closes one additional road direction per trial and reports whether the original plan still finishes.
-- **Static web app.** React 19 + Vite. The production build is plain HTML/CSS/JS with no backend.
+- **Static web app.** React 19 + Vite with bundled scenarios, JSON import, route sheets, stress tests and a saved dark/light theme toggle. The production build is plain HTML/CSS/JS with no backend.
 
 ## Quick start
 

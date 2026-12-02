@@ -11,6 +11,17 @@
   <meta property="og:description" content="Interactive demo of scooter rebalancing and van rerouting under road closures.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://introtoai.mikyss.ru/">
+  <script>
+    (() => {
+      let theme = "dark";
+      try {
+        theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = theme === "light" ? "#f1f2ec" : "#0a0b0a";
+    })();
+  </script>
 </head>
 <body>
   <div id="root"></div>

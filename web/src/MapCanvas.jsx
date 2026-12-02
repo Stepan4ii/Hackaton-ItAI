@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { drawMap } from "./map.js";
 
-export default function MapCanvas({model, minute, congestedEdgeIds}) {
+export default function MapCanvas({model, minute, congestedEdgeIds, theme}) {
   const canvasRef = useRef(null);
-  const stateRef = useRef({model, minute, congestedEdgeIds});
-  stateRef.current = {model, minute, congestedEdgeIds};
+  const stateRef = useRef({model, minute, congestedEdgeIds, theme});
+  stateRef.current = {model, minute, congestedEdgeIds, theme};
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -18,7 +18,7 @@ export default function MapCanvas({model, minute, congestedEdgeIds}) {
 
   useEffect(() => {
     if (canvasRef.current) drawMap(canvasRef.current, {model, minute, congestedEdgeIds});
-  }, [model, minute, congestedEdgeIds]);
+  }, [model, minute, congestedEdgeIds, theme]);
 
   return (
     <canvas

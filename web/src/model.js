@@ -1,4 +1,4 @@
-const TRUCK_COLORS = ["#a8d8b4", "#8fc4dd", "#b9a7e0", "#d8bd82", "#d9a3b6"];
+const TRUCK_COLORS = ["#4fae7c", "#4b8fb5", "#8a72c9", "#b88936", "#b5608a"];
 
 export const epsilon = 1e-9;
 

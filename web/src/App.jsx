@@ -123,6 +123,8 @@ export default function App() {
   const [minute, setMinute] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
   const activePreset = presetIndex === null ? null : demoPresets[presetIndex] ?? null;
   const source = activePreset ?? imported;
@@ -145,6 +147,11 @@ export default function App() {
     setMinute(0);
     setPlaying(false);
   }, [model]);
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === "light" ? "#f1f2ec" : "#0a0b0a";
+  }, [theme]);
 
   useEffect(() => {
     if (!playing) return undefined;
@@ -182,6 +189,17 @@ export default function App() {
     setDetailsOpen(true);
   }
 
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Storage can be unavailable in private browsing; the toggle still works for this page.
+    }
+    setTheme(next);
+  }
+
   function togglePlay() {
     if (playing) {
       setPlaying(false);
@@ -208,6 +226,36 @@ export default function App() {
           </p>
         </div>
         <div className="page-actions">
+          <button
+            className="btn theme-toggle"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          >
+            {theme === "dark" ? (
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path
+                  d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path
+                  d="M13 9.7A5.6 5.6 0 0 1 6.3 3a5.6 5.6 0 1 0 6.7 6.7Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+          </button>
           <button className="btn" type="button" disabled={!model} onClick={() => openDetails("routes")}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
               <path
@@ -270,7 +318,7 @@ export default function App() {
               </div>
             </div>
             <div className="map-stage">
-              <MapCanvas model={model} minute={minute} congestedEdgeIds={congestedEdgeIds} />
+              <MapCanvas model={model} minute={minute} congestedEdgeIds={congestedEdgeIds} theme={theme} />
               {!model && <p className="map-empty">Choose a scenario to see the network.</p>}
             </div>
             <div className="controls">
