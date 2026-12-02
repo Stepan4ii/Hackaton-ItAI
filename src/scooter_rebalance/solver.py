@@ -3,6 +3,7 @@
 from math import inf
 
 from .improvement import improve, score
+from .metaheuristics import simulated_annealing, tabu_search
 from .routing import Router
 from .simulation import InfeasiblePlan, Simulator, Transfer, export_results
 
@@ -167,6 +168,29 @@ def regret_plan(scenario, simulator, mode, prefer_distance, regret_k=2):
     return {key: tuple(transfers) for key, transfers in plans.items()}
 
 
+def initial_plan(scenario, router, strategy="regret"):
+    """Build the best of the four mode/preference combinations for one constructor."""
+    simulator = Simulator(scenario, router)
+    best = None
+    for mode in ("time", "distance"):
+        for prefer_distance in (False, True):
+            try:
+                if strategy == "greedy":
+                    plan = greedy_plan(scenario, router, mode, prefer_distance)
+                elif strategy == "regret":
+                    plan = regret_plan(scenario, simulator, mode, prefer_distance)
+                else:
+                    raise ValueError(f"Unknown initial strategy: {strategy}")
+                results = simulator.results(plan, mode)
+            except InfeasiblePlan:
+                continue
+            if best is None or score(results) < score(best[2]):
+                best = mode, plan, results, simulator
+    if best is None:
+        raise InfeasiblePlan("No complete initial plan meets the deadline")
+    return best
+
+
 def plan_routes(scenario, router, max_moves=4):
     """Choose a routing mode and a complete set of transfer assignments."""
     simulator = Simulator(scenario, router)
@@ -187,6 +211,33 @@ def plan_routes(scenario, router, max_moves=4):
     return mode, plan, results
 
 
-def solve(scenario, max_moves=4):
-    _, _, results = plan_routes(scenario, Router(scenario), max_moves)
-    return export_results(scenario, results)
+def solve(
+    scenario, max_moves=4, optimizer="hill-climb", initial="regret", *,
+    seed=0, initial_temperature=0.01, minimum_temperature=1e-4, cooling=0.95,
+    iterations_per_temperature=20, max_iterations=1000, max_evaluations=20000,
+    tabu_tenure=7,
+):
+    """Solve a scenario with the selected constructor and optimizer."""
+    if optimizer == "hill-climb":
+        _, _, results = plan_routes(scenario, Router(scenario), max_moves)
+        return export_results(scenario, results)
+    if optimizer not in ("sa", "tabu"):
+        raise ValueError(f"Unknown optimizer: {optimizer}")
+    router = Router(scenario)
+    mode, plan, results, simulator = initial_plan(scenario, router, initial)
+    if optimizer == "sa":
+        plan, _, _ = simulated_annealing(
+            simulator, plan, results, mode, seed=seed,
+            initial_temperature=initial_temperature,
+            minimum_temperature=minimum_temperature,
+            cooling=cooling,
+            iterations_per_temperature=iterations_per_temperature,
+            max_iterations=max_iterations,
+            max_evaluations=max_evaluations,
+        )
+    else:
+        plan, _, _ = tabu_search(
+            simulator, plan, results, mode, tenure=tabu_tenure,
+            max_iterations=max_iterations, max_evaluations=max_evaluations,
+        )
+    return export_results(scenario, simulator.results(plan, mode))
