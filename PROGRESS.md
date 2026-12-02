@@ -13,6 +13,7 @@ Updated December 2, 2026.
 - Built the web demo for van loads, road events, and route sheets. The official evaluator checked the built-in scenario. Chrome checks covered file uploads, playback, and mobile layout.
 - Prepared an eight-slide deck, draft PDF, and 10-minute defense runbook for Dior Armani Envelope. Code and materials are in `feat/routing-prototype`.
 - Translated the project files, demo data, and defense materials into English.
+- Added direct opening of `web/index.html` with automatic loading of the built-in demo.
 
 ## In progress
 

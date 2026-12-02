@@ -17,6 +17,7 @@ Move scooters from stations with surplus stock to stations with a deficit. Meet 
 ## Demo criteria
 
 - Show the assigned stations, pickups and drop-offs, road sequence, and travel times for each van.
+- Opening `web/index.html` from disk loads the built-in demo automatically.
 - Show a closure that changes the remaining path during simulation. The log shows the event, junction, and chosen detour.
 - The evaluator confirms `complete: true`, zero remaining deficit, and completion within the deadline. The display shows `distance_km` and `makespan_minutes`.
 - Fit the demo and talk into 10 minutes, with a separate five-minute Q&A.

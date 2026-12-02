@@ -4,16 +4,15 @@ Open the [editable slides](defense.html) in a browser. Before exporting, fill in
 
 ## Prepare the live demo
 
+Open `web/index.html` in a browser to play the built-in scenario. To prepare the official control scenario for the defense, generate and verify its solution and log first.
+
 ```powershell
 $env:PYTHONPATH = 'src'
 python -m scooter_rebalance benchmarks_v2/cases/edge_closure_detour.json --output results/detour.solution.json --reroutes results/detour.reroutes.json --report results/detour.report.json
 python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_detour.json results/detour.solution.json
-python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-At [the local demo](http://127.0.0.1:8000), select **Clear log** to remove the built-in example log. Load `edge_closure_detour.json`, `detour.solution.json`, and `detour.reroutes.json`. Verify 4.90 km, 8.00 minutes, zero remaining deficit, and one reroute. Select **Play**. Road X-D closes at minute one. At minute two, van v0 reaches X and takes the X-C-D detour. At the end, show the station counts, empty vans, and route sheets.
-
-If the local server is unavailable, open `web/index.html` from disk and select the same JSON files.
+In `web/index.html`, select **Clear log** to remove the built-in example log. Load `edge_closure_detour.json`, `detour.solution.json`, and `detour.reroutes.json`. Verify 4.90 km, 8.00 minutes, zero remaining deficit, and one reroute. Select **Play**. Road X-D closes at minute one. At minute two, van v0 reaches X and takes the X-C-D detour. At the end, show the station counts, empty vans, and route sheets.
 
 ## Ten-minute schedule
 

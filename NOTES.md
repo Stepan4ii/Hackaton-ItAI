@@ -46,7 +46,8 @@
 ## Web demo
 
 - The project has its own HTML, CSS, and JavaScript page. The file formats follow the visualizer guide. The built-in scenario in `web/demo/` was created for the project. Its solution and reroute log come from the Python solver.
-- Run `python -m http.server 8000 --bind 127.0.0.1 --directory web`. The browser checks covered file imports, reroute playback, seeking and resetting, a mobile viewport, and invalid JSON. The Playwright skill and the bundled Playwright library with Chrome were used without installing additional tools.
+- Open `web/index.html` directly from disk. A classic script loads the built-in data from `demo/bundle.js` without a network request. After editing the demo JSON files, run `python web/demo/build_bundle.py` from the repository root and commit the regenerated bundle with the fixtures.
+- Browser checks covered file imports, reroute playback, seeking and resetting, a mobile viewport, and invalid JSON. The Playwright skill and the bundled Playwright library with Chrome were used without installing additional tools.
 
 ## Defense
 

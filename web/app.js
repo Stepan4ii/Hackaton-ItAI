@@ -14,7 +14,6 @@ let minute = 0;
 let running = false;
 let lastFrame = 0;
 let frame = 0;
-let revision = 0;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -350,29 +349,20 @@ function refresh() {
   render();
 }
 
-async function loadDemo() {
-  const version = ++revision;
-  try {
-    const keys = ["case", "solution", "reroutes"];
-    const data = await Promise.all(keys.map(async (key) => {
-      const response = await fetch("demo/" + key + ".json");
-      if (!response.ok) throw new Error("Could not load the demo.");
-      return response.json();
-    }));
-    if (version !== revision) return;
-    keys.forEach((key, index) => {
-      byId(key).value = "";
-      selected[key] = data[index];
-    });
-    refresh();
-  } catch {
-    if (version === revision) setStatus("To load the built-in demo, use the local server or select the three JSON files from web/demo.", true);
+function loadDemo() {
+  if (typeof builtInDemo === "undefined") {
+    setStatus("Could not load the built-in demo. Select the scenario and solution JSON files.", true);
+    return;
   }
+  for (const [key, data] of Object.entries(builtInDemo)) {
+    byId(key).value = "";
+    selected[key] = data;
+  }
+  refresh();
 }
 
 for (const key of ["case", "solution", "reroutes"]) {
   byId(key).addEventListener("change", async (event) => {
-    revision += 1;
     const file = event.target.files[0];
     if (!file) return;
     try {
@@ -390,7 +380,6 @@ for (const key of ["case", "solution", "reroutes"]) {
 }
 byId("demo").addEventListener("click", loadDemo);
 byId("clear-log").addEventListener("click", () => {
-  revision += 1;
   delete selected.reroutes;
   byId("reroutes").value = "";
   refresh();
@@ -416,4 +405,4 @@ byId("seek").addEventListener("input", (event) => {
   render();
 });
 new ResizeObserver(drawMap).observe(canvas);
-if (location.protocol !== "file:") loadDemo();
+loadDemo();

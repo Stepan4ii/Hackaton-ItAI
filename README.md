@@ -28,13 +28,9 @@ Run `python -m scooter_rebalance.benchmarks benchmarks_v2` to generate `results/
 
 ## Web demo
 
-```powershell
-python -m http.server 8000 --bind 127.0.0.1 --directory web
-```
+Open `web/index.html` in a browser and select **Play**. The built-in scenario loads automatically from the project folder. The road closes at minute 1.4. At minute 2.4, the van reaches a junction and takes a detour. The plan finishes in 7.50 minutes and covers 6.50 km.
 
-Open [the local demo](http://127.0.0.1:8000) and select **Play**. The built-in scenario loads automatically. The road closes at minute 1.4. At minute 2.4, the van reaches a junction and takes a detour. The plan finishes in 7.50 minutes and covers 6.50 km.
-
-To play back a benchmark, select its scenario, solution, and reroute log. You can also open `web/index.html` directly and select the three JSON files from `web/demo`. Course materials and generated run results are kept out of Git.
+To play back a benchmark, select its scenario, solution, and reroute log. Course materials and generated run results are kept out of Git.
 
 ## Team and project status
 
