@@ -4,12 +4,12 @@
       "truck_id": "v0",
       "stops": [
         {
-          "station_id": "Набережная",
+          "station_id": "Waterfront",
           "pickup": 6,
           "edge_ids": []
         },
         {
-          "station_id": "Площадь",
+          "station_id": "Town Square",
           "drop": 6,
           "edge_ids": [
             "A_J",
@@ -23,12 +23,12 @@
       "truck_id": "v1",
       "stops": [
         {
-          "station_id": "Городской парк",
+          "station_id": "City Park",
           "pickup": 7,
           "edge_ids": []
         },
         {
-          "station_id": "Площадь",
+          "station_id": "Town Square",
           "drop": 7,
           "edge_ids": [
             "B_K"

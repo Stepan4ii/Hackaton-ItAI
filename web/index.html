@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Перераспределение самокатов</title>
+  <title>Scooter Rebalancing</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -11,44 +11,44 @@
   <main>
     <header class="page-header">
       <div>
-        <h1>Перераспределение самокатов</h1>
-        <p id="scenario">Загрузите сценарий и решение для просмотра маршрутов.</p>
+        <h1>Scooter Rebalancing</h1>
+        <p id="scenario">Load a scenario and a solution to view the routes.</p>
       </div>
-      <button id="demo" class="secondary" type="button">Загрузить демо</button>
+      <button id="demo" class="secondary" type="button">Load demo</button>
     </header>
 
-    <section class="files" aria-label="Файлы сценария">
-      <label>Сценарий<input id="case" type="file" accept=".json,application/json"></label>
-      <label>Решение<input id="solution" type="file" accept=".json,application/json"></label>
+    <section class="files" aria-label="Scenario files">
+      <label>Scenario<input id="case" type="file" accept=".json,application/json"></label>
+      <label>Solution<input id="solution" type="file" accept=".json,application/json"></label>
       <div>
-        <label>Журнал объездов <small>необязательно</small><input id="reroutes" type="file" accept=".json,application/json"></label>
-        <button id="clear-log" class="secondary clear-log" type="button" hidden>Убрать журнал</button>
+        <label>Reroute log <small>optional</small><input id="reroutes" type="file" accept=".json,application/json"></label>
+        <button id="clear-log" class="secondary clear-log" type="button" hidden>Clear log</button>
       </div>
       <p id="status" role="status"></p>
     </section>
 
-    <section class="metrics" aria-label="Итоги маршрутов">
-      <div><span>Пробег</span><strong id="distance">—</strong></div>
-      <div><span>Время завершения</span><strong id="makespan">—</strong></div>
-      <div><span>Остаточный дефицит</span><strong id="deficit">—</strong></div>
-      <div><span>Перестроения</span><strong id="reroute-count">—</strong></div>
+    <section class="metrics" aria-label="Route totals">
+      <div><span>Distance</span><strong id="distance">—</strong></div>
+      <div><span>Completion time</span><strong id="makespan">—</strong></div>
+      <div><span>Remaining deficit</span><strong id="deficit">—</strong></div>
+      <div><span>Reroutes</span><strong id="reroute-count">—</strong></div>
     </section>
 
     <div class="workspace">
       <section class="panel map-panel">
         <div class="panel-header">
-          <h2>Карта маршрутов</h2>
-          <div class="legend"><span class="road">Дорога</span><span class="closed">Перекрытие</span><span class="detour">Объезд</span></div>
+          <h2>Route map</h2>
+          <div class="legend"><span class="road">Road</span><span class="closed">Road closure</span><span class="detour">Detour</span></div>
         </div>
-        <canvas id="map" aria-label="Граф города и положение фургонов"></canvas>
+        <canvas id="map" aria-label="Road network and van positions"></canvas>
         <div class="controls">
-          <button id="play" class="primary" type="button" disabled>Старт</button>
-          <button id="reset" class="secondary" type="button" disabled>Сначала</button>
-          <label class="sr-only" for="seek">Время симуляции</label>
+          <button id="play" class="primary" type="button" disabled>Play</button>
+          <button id="reset" class="secondary" type="button" disabled>Reset</button>
+          <label class="sr-only" for="seek">Simulation time</label>
           <input id="seek" type="range" min="0" max="0" step="0.01" value="0" disabled>
-          <output id="clock" for="seek">0,00 мин</output>
-          <label class="sr-only" for="speed">Скорость воспроизведения</label>
-          <select id="speed" aria-label="Скорость воспроизведения">
+          <output id="clock" for="seek">0.00 min</output>
+          <label class="sr-only" for="speed">Playback speed</label>
+          <select id="speed" aria-label="Playback speed">
             <option value="1">1×</option><option value="2">2×</option>
             <option value="4">4×</option><option value="8">8×</option>
           </select>
@@ -56,17 +56,17 @@
       </section>
 
       <aside class="panel activity">
-        <div class="panel-header"><h2>Ход симуляции</h2></div>
+        <div class="panel-header"><h2>Simulation activity</h2></div>
         <div id="fleet" class="fleet"></div>
         <div class="event-section">
-          <h3>Перекрытия и объезды</h3>
+          <h3>Closures and reroutes</h3>
           <ol id="events"></ol>
         </div>
       </aside>
     </div>
 
     <section class="panel routes-panel">
-      <div class="panel-header"><h2>Маршрутные листы</h2></div>
+      <div class="panel-header"><h2>Route sheets</h2></div>
       <div id="routes" class="routes"></div>
     </section>
   </main>

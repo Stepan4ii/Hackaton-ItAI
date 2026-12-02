@@ -1,30 +1,29 @@
-# Прогресс
+# Progress
 
-Дата обновления — 2 декабря 2026 года.
+Updated December 2, 2026.
 
-## Сделано
+## Completed
 
-- Изучены требования лекции, правила оценки, README бенчмарков и руководство визуализатора.
-- Согласованы GitHub для разработки, Python для алгоритма, HTML, CSS и JavaScript для визуализации и MIT для кода команды.
-- Подготовлен локальный каркас с документацией, файлами памяти и конфигурацией GitHub Actions. Инициализирована ветка `main` в папке `HACKATON`.
-- Локально прошли компиляция Python-пакета и тест его импорта.
-- Получен URL репозитория `Stepan4ick/Hackaton-ItAI`, настроен `origin` и записаны три GitHub-логина команды.
-- Подтверждена приватность GitHub, локальная `main` успешно загружена. Владелец сообщил, что добавил трёх известных участников.
-- 2 декабря. Реализованы загрузка v2, жадный план перевозок, A*, симуляция перекрытий и экспорт путей, маршрутных листов и журнала. Официальный оценщик подтвердил `edge_closure_detour` — 4,9 км, 8 минут, полный план. Собственный журнал содержит один объезд.
-- 2 декабря. Добавлен hill climbing и выполнена независимая оценка на 1 000 сценариях. Все планы полные, суммарный пробег ниже `greedy` на 35,64%. В Hard средний makespan выше на 1,87 минуты. Подробности в `docs/benchmark-results.md`.
-- 2 декабря. Реализовано веб-демо с показом загрузки, событий и маршрутов. Синтетический встроенный сценарий проверен официальным оценщиком. Загрузка файлов, анимация и мобильный вид проверены в Chrome.
-- 2 декабря. Подготовлены восемь слайдов для Dior Armani Envelope, PDF-черновик и сценарий десятиминутной защиты с живым прогоном бенчмарка. Код и материалы находятся в `feat/routing-prototype`.
+- Reviewed the lecture, evaluation rules, benchmark README, and visualizer guide.
+- Agreed on GitHub for development, Python for the solver, HTML, CSS, and JavaScript for the demo, and MIT for the team's code.
+- Created the scaffold, project notes, and GitHub Actions workflow. Initialized `main` in `HACKATON`. The Python package compiled and passed its import test.
+- Configured `origin` for `Stepan4ick/Hackaton-ItAI`, confirmed the repository was private, and pushed `main`. The owner reported adding the three known teammates.
+- Implemented v2 parsing, greedy transfer assignment, A*, closure simulation, and exports for paths, route sheets, and reroutes. The official evaluator confirmed a complete plan for `edge_closure_detour` at 4.90 km and 8.00 minutes. The solver logged one detour.
+- Added hill climbing and evaluated all 1,000 scenarios independently. All plans were complete. Total distance fell by 35.64% against `greedy`. Mean makespan in Hard cases increased by 1.87 minutes. See [benchmark results](docs/benchmark-results.md).
+- Built the web demo for van loads, road events, and route sheets. The official evaluator checked the built-in scenario. Chrome checks covered file uploads, playback, and mobile layout.
+- Prepared an eight-slide deck, draft PDF, and 10-minute defense runbook for Dior Armani Envelope. Code and materials are in `feat/routing-prototype`.
+- Translated the project files, demo data, and defense materials into English.
 
-## В работе
+## In progress
 
-- Согласование сведений о команде и GitLab для сдачи.
+- Confirming the team details and GitLab project for submission.
 
-## Осталось
+## Remaining
 
-- Создание PR в `main`, проверка CI и настроек ветки на GitHub.
-- Подтверждение фактического вклада участников в презентацию.
-- Копия исходников в GitLab, ссылка в презентации и смена видимости после дедлайна.
+- Open the pull request into `main` and check CI and branch settings on GitHub.
+- Confirm the participants' actual contributions and update the slides.
+- Copy the code to GitLab, link it in the slides, and change visibility after the deadline.
 
-## Блокеры
+## Blockers
 
-- Для изменения настроек через GitHub нужен владелец, `gh` CLI отсутствует. Логин четвёртого сокомандника, вклад участников и URL GitLab ожидаются. В черновике презентации оставлены поля для этих данных.
+- The owner manages GitHub settings in the browser. The `gh` CLI is unavailable. The remaining teammate's username, participant contributions, and GitLab URL are pending. The draft deck has placeholders for those details.

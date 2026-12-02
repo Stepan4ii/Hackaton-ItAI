@@ -1,12 +1,12 @@
 # Scooter Rebalancing
 
-Прототип для хакатона Introduction to AI в Innopolis University. Задача — распределить самокаты между парковками до следующего периода суток, сократить суммарный пробег фургонов и показать перепланирование при перекрытии дороги.
+A prototype for the Introduction to AI hackathon at Innopolis University. It redistributes scooters across stations before the next time window, reduces total van distance, and demonstrates rerouting after a road closure.
 
-Алгоритм и симуляция написаны на Python 3.13 в `src/scooter_rebalance/`. Веб-демо в `web/` загружает JSON сценария и решения и работает на HTML, CSS и JavaScript. Тесты `unittest` находятся в `tests/`.
+The planner and simulator run on Python 3.13 in `src/scooter_rebalance/`. The demo in `web/` loads scenario and solution JSON files and runs on HTML, CSS, and JavaScript. The `unittest` suite lives in `tests/`.
 
-## Быстрый старт
+## Quick start
 
-Из корня репозитория выполните команды в PowerShell.
+Run these PowerShell commands from the repository root.
 
 ```powershell
 $env:PYTHONPATH = 'src'
@@ -14,7 +14,7 @@ python -m compileall -q src
 python -m unittest discover -s tests -v
 ```
 
-Для запуска на сценарии из материалов курса распакуйте архив в корень проекта и выполните команды.
+To solve a course benchmark, extract its archive in the repository root and run the solver and evaluator.
 
 ```powershell
 tar -xf benchmarks_v2.zip
@@ -22,22 +22,22 @@ python -m scooter_rebalance benchmarks_v2/cases/edge_closure_detour.json --outpu
 python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_detour.json results/detour.solution.json
 ```
 
-В `solution.json` записаны остановки и пройденные рёбра. `reroutes.json` содержит журнал объездов, а `report.json` — времена, пробег и подробные маршрутные листы.
+The solution lists stops and the edges traveled. The reroute log records detours. The report includes travel times, distance, and detailed route sheets.
 
-Пакетная проверка `python -m scooter_rebalance.benchmarks benchmarks_v2` создаёт `results/comparison.csv` и `results/summary.json`. Параметр `--pattern 'edge_*'` запускает только девять контрольных случаев. Итоги опубликованного набора приведены в [сводке](docs/benchmark-results.md).
+Run `python -m scooter_rebalance.benchmarks benchmarks_v2` to generate `results/comparison.csv` and `results/summary.json`. Use `--pattern 'edge_*'` to run the nine control scenarios. See the [benchmark summary](docs/benchmark-results.md) for the published dataset results.
 
-## Веб-демо
+## Web demo
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Откройте `http://127.0.0.1:8000` и нажмите «Старт». Встроенный сценарий загружается автоматически. В момент 1,4 минуты дорога перекрывается, в момент 2,4 минуты фургон достигает узла и выбирает объезд. Готовый план — 6,50 км и 7,50 минуты.
+Open [the local demo](http://127.0.0.1:8000) and select **Play**. The built-in scenario loads automatically. The road closes at minute 1.4. At minute 2.4, the van reaches a junction and takes a detour. The plan finishes in 7.50 minutes and covers 6.50 km.
 
-Для прогона из бенчмарка загрузите сценарий, созданное решение и журнал объездов вручную. Страницу `web/index.html` можно также открыть напрямую из проводника и выбрать три JSON из `web/demo`. Материалы курса и результаты локальных прогонов хранятся отдельно от отслеживаемых файлов.
+To play back a benchmark, select its scenario, solution, and reroute log. You can also open `web/index.html` directly and select the three JSON files from `web/demo`. Course materials and generated run results are kept out of Git.
 
-## Команда и состояние проекта
+## Team and project status
 
-Команда — Dior Armani Envelope. Задачи и контекст описаны в [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md) и [NOTES.md](NOTES.md). [Черновик презентации](docs/defense-draft.pdf) и [сценарий защиты](docs/defense-runbook.md) находятся в `docs/`.
+The team is Dior Armani Envelope. See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), and [NOTES.md](NOTES.md) for the scope, status, and decisions. The [draft slides](docs/defense-draft.pdf) and [defense runbook](docs/defense-runbook.md) are in `docs/`.
 
-Код команды распространяется по [лицензии MIT](LICENSE).
+The team code is available under the [MIT License](LICENSE).

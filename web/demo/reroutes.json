@@ -4,7 +4,7 @@
       "at_minute": 2.4,
       "truck_id": "v0",
       "node_id": "J",
-      "station_id": "Площадь",
+      "station_id": "Town Square",
       "closed_edge_ids": [
         "J_K"
       ],

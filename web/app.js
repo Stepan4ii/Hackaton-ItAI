@@ -4,8 +4,8 @@ const byId = (id) => document.getElementById(id);
 const canvas = byId("map");
 const context = canvas.getContext("2d");
 const colours = ["#6de0bd", "#f7c476", "#b8a7fa", "#82bdff", "#f9a6c2"];
-const format = new Intl.NumberFormat("ru-RU", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const periodLabels = {morning: "утро", daytime: "день", evening: "вечер", night: "ночь"};
+const format = new Intl.NumberFormat("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const periodLabels = {morning: "morning", daytime: "daytime", evening: "evening", night: "night"};
 const epsilon = 1e-9;
 const selected = {};
 let model = null;
@@ -21,26 +21,26 @@ function assert(condition, message) {
 }
 
 function index(records, name) {
-  assert(Array.isArray(records), "Нет списка: " + name);
+  assert(Array.isArray(records), "Missing list: " + name);
   const map = new Map();
   for (const record of records) {
-    assert(typeof record.id === "string" && record.id && !map.has(record.id), "Некорректный ID: " + name);
+    assert(typeof record.id === "string" && record.id && !map.has(record.id), "Invalid ID in " + name);
     map.set(record.id, record);
   }
   return map;
 }
 
 function readTimeline(scenario, solution, log) {
-  assert(scenario.version === 2, "Ожидается сценарий benchmarks_v2.");
-  assert(Array.isArray(solution.routes), "В решении должен быть массив routes.");
+  assert(scenario.version === 2, "Expected a benchmarks_v2 scenario.");
+  assert(Array.isArray(solution.routes), "The solution must contain a routes array.");
   const nodes = index(scenario.nodes, "nodes");
   const roads = index(scenario.edges, "edges");
   const stations = index(scenario.stations, "stations");
   const trucks = index(scenario.trucks, "trucks");
   for (const [id, station] of stations) {
-    assert(nodes.has(station.node_id), "Неизвестный узел парковки: " + id);
+    assert(nodes.has(station.node_id), "Unknown node for station " + id);
     assert(Number.isInteger(station.available) && Number.isInteger(station.target)
-      && station.available >= 0 && station.target >= 0, "Некорректный запас на парковке: " + id);
+      && station.available >= 0 && station.target >= 0, "Invalid scooter count at station " + id);
   }
   const closures = (scenario.events || []).map((event) => ({...event, kind: "closure"}));
   const closedSince = new Map();
@@ -51,7 +51,7 @@ function readTimeline(scenario, solution, log) {
   }
   const network = new Map();
   for (const edge of roads.values()) {
-    assert(nodes.has(edge.from) && nodes.has(edge.to), "Неизвестный узел дороги " + edge.id);
+    assert(nodes.has(edge.from) && nodes.has(edge.to), "Unknown node for road " + edge.id);
     const key = JSON.stringify([edge.from, edge.to].sort());
     if (!network.has(key)) network.set(key, []);
     network.get(key).push(edge);
@@ -59,7 +59,7 @@ function readTimeline(scenario, solution, log) {
   const plans = new Map();
   for (const route of solution.routes) {
     assert(trucks.has(route.truck_id) && !plans.has(route.truck_id) && Array.isArray(route.stops),
-      "Неизвестный или повторяющийся фургон: " + route.truck_id);
+      "Unknown or duplicate van: " + route.truck_id);
     plans.set(route.truck_id, route.stops);
   }
 
@@ -70,31 +70,31 @@ function readTimeline(scenario, solution, log) {
     let load = truck.initial_load;
     let distance = 0;
     const segments = [];
-    assert(nodes.has(node), "Неизвестный стартовый узел: " + node);
+    assert(nodes.has(node), "Unknown starting node: " + node);
     const stops = (plans.get(truck.id) || []).map((stop) => {
       const station = stations.get(stop.station_id);
-      assert(station && Array.isArray(stop.edge_ids), "Неизвестная парковка или нет явных edge_ids: " + stop.station_id);
+      assert(station && Array.isArray(stop.edge_ids), "Unknown station or missing edge_ids: " + stop.station_id);
       const start = time;
       for (const id of stop.edge_ids) {
         const edge = roads.get(id);
         assert(edge && edge.from === node && (closedSince.get(id) ?? Infinity) > time + epsilon,
-          "Недоступная или несвязная дорога: " + id);
+          "Closed or disconnected road: " + id);
         const duration = edge.travel_minutes[scenario.period];
         assert(Number.isFinite(duration) && duration > 0 && Number.isFinite(edge.distance_km)
-          && edge.distance_km > 0, "Некорректный вес дороги: " + id);
+          && edge.distance_km > 0, "Invalid distance or travel time for road " + id);
         segments.push({edge, start: time, end: time + duration});
         node = edge.to;
         time += duration;
         distance += edge.distance_km;
       }
       assert(node === station.node_id && time <= scenario.deadline_minutes + epsilon,
-        "Фургон не достиг парковки в срок: " + stop.station_id);
+        "The van did not reach the station on time: " + stop.station_id);
       const drop = stop.drop ?? 0;
       const pickup = stop.pickup ?? 0;
       assert(Number.isInteger(drop) && Number.isInteger(pickup) && drop >= 0 && pickup >= 0 && drop <= load,
-        "Недопустимая операция на парковке " + stop.station_id);
+        "Invalid pickup or drop-off at station " + stop.station_id);
       load += pickup - drop;
-      assert(load <= truck.capacity, "Превышена вместимость " + truck.id);
+      assert(load <= truck.capacity, "Capacity exceeded for van " + truck.id);
       const visit = {station: stop.station_id, truck: truck.id, drop, pickup, time, load,
         duration: time - start, edges: stop.edge_ids};
       visits.push(visit);
@@ -107,16 +107,16 @@ function readTimeline(scenario, solution, log) {
   const stock = new Map(Array.from(stations, ([id, station]) => [id, station.available]));
   for (const visit of visits) {
     const amount = stock.get(visit.station) + visit.drop - visit.pickup;
-    assert(amount >= 0, "На парковке недостаточно самокатов: " + visit.station);
+    assert(amount >= 0, "Too few scooters at station " + visit.station);
     stock.set(visit.station, amount);
   }
   const deficit = Array.from(stations).reduce((total, [id, station]) => total + Math.max(0, station.target - stock.get(id)), 0);
 
-  assert(!log || Array.isArray(log.reroutes), "В журнале должен быть массив reroutes.");
+  assert(!log || Array.isArray(log.reroutes), "The log must contain a reroutes array.");
   const reroutes = (log?.reroutes || []).map((event) => {
     assert(trucks.has(event.truck_id) && nodes.has(event.node_id) && stations.has(event.station_id)
       && Number.isFinite(event.at_minute) && Array.isArray(event.new_edge_ids)
-      && event.new_edge_ids.every((id) => roads.has(id)), "Журнал объездов не соответствует сценарию.");
+      && event.new_edge_ids.every((id) => roads.has(id)), "The reroute log does not match the scenario.");
     return {...event, kind: "reroute"};
   });
   const time = Math.max(0, ...fleet.map((truck) => truck.time));
@@ -154,7 +154,7 @@ function setupDetails() {
     viewRows.trucks.push({truck, load});
 
     const details = node("article", "", "route");
-    const metrics = format.format(truck.distance) + " км · " + format.format(truck.time) + " мин";
+    const metrics = format.format(truck.distance) + " km · " + format.format(truck.time) + " min";
     details.append(node("h3", truck.id), node("p", metrics));
     if (truck.stops.length) {
       const list = node("ol");
@@ -162,23 +162,23 @@ function setupDetails() {
         const actions = [stop.pickup ? "+" + stop.pickup : "", stop.drop ? "−" + stop.drop : ""].filter(Boolean);
         const title = stop.station + (actions.length ? " · " + actions.join(" / ") : "");
         const item = node("li", title);
-        item.append(node("small", (stop.edges.join(" → ") || "В текущем узле") +
-          " · " + format.format(stop.duration) + " мин"));
+        item.append(node("small", (stop.edges.join(" → ") || "At the current node") +
+          " · " + format.format(stop.duration) + " min"));
         list.append(item);
       }
       details.append(list);
     } else {
-      details.append(node("p", "Рейсы не назначены."));
+      details.append(node("p", "No trips assigned."));
     }
     routes.append(details);
   }
 
-  if (!model.events.length) events.append(node("li", "Событий в сценарии нет."));
+  if (!model.events.length) events.append(node("li", "No events in this scenario."));
   for (const event of model.events) {
     const description = event.kind === "closure"
-      ? "Перекрытие: " + event.edge_ids.join(", ")
-      : event.truck_id + " · объезд из " + event.node_id + ": " + event.new_edge_ids.join(" → ");
-    const item = node("li", format.format(event.at_minute) + " мин · " + description);
+      ? "Closure: " + event.edge_ids.join(", ")
+      : event.truck_id + " · rerouted from " + event.node_id + ": " + event.new_edge_ids.join(" → ");
+    const item = node("li", format.format(event.at_minute) + " min · " + description);
     item.dataset.kind = event.kind;
     events.append(item);
     viewRows.events.push({event, item});
@@ -284,12 +284,12 @@ function drawMap() {
 }
 
 function render() {
-  byId("clock").textContent = format.format(minute) + " мин";
+  byId("clock").textContent = format.format(minute) + " min";
   byId("seek").value = minute;
   for (const {truck, load} of viewRows.trucks) {
     const previous = truck.stops.findLast((stop) => stop.time <= minute + epsilon);
     const amount = previous ? previous.load : truck.initial_load;
-    const state = !truck.stops.length ? "Без рейса" : minute >= truck.time ? "Завершил" : "В пути";
+    const state = !truck.stops.length ? "Idle" : minute >= truck.time ? "Finished" : "En route";
     load.textContent = amount + "/" + truck.capacity + " · " + state;
   }
   for (const {event, item} of viewRows.events) {
@@ -301,7 +301,7 @@ function render() {
 function stopPlayback() {
   running = false;
   cancelAnimationFrame(frame);
-  byId("play").textContent = "Старт";
+  byId("play").textContent = "Play";
 }
 
 function tick(now) {
@@ -327,23 +327,23 @@ function refresh() {
   if (selected.case && selected.solution) {
     try {
       model = readTimeline(selected.case, selected.solution, selected.reroutes);
-      setStatus(model.complete ? "План полный. Все парковки достигли целевого запаса." : "План не завершает перераспределение.",
+      setStatus(model.complete ? "Plan complete. Every station reached its target." : "The plan leaves rebalancing incomplete.",
         !model.complete);
     } catch (error) {
       setStatus(error.message, true);
     }
   } else {
-    setStatus("Выберите JSON сценария и решения.");
+    setStatus("Select the scenario and solution JSON files.");
   }
   const canPlay = Boolean(model?.end);
   byId("play").disabled = byId("reset").disabled = byId("seek").disabled = !canPlay;
   byId("seek").max = model?.end || 0;
   byId("scenario").textContent = model
     ? model.scenario.id + " · " + (periodLabels[model.scenario.period] || model.scenario.period) +
-      " · срок " + model.scenario.deadline_minutes + " мин"
-    : "Загрузите сценарий и решение для просмотра маршрутов.";
-  byId("distance").textContent = model ? format.format(model.distance) + " км" : "—";
-  byId("makespan").textContent = model ? format.format(model.time) + " мин" : "—";
+      " · deadline " + model.scenario.deadline_minutes + " min"
+    : "Load a scenario and a solution to view the routes.";
+  byId("distance").textContent = model ? format.format(model.distance) + " km" : "—";
+  byId("makespan").textContent = model ? format.format(model.time) + " min" : "—";
   byId("deficit").textContent = model ? String(model.deficit) : "—";
   byId("reroute-count").textContent = model && selected.reroutes ? String(model.reroutes.length) : "—";
   setupDetails();
@@ -356,7 +356,7 @@ async function loadDemo() {
     const keys = ["case", "solution", "reroutes"];
     const data = await Promise.all(keys.map(async (key) => {
       const response = await fetch("demo/" + key + ".json");
-      if (!response.ok) throw new Error("Не удалось загрузить демо.");
+      if (!response.ok) throw new Error("Could not load the demo.");
       return response.json();
     }));
     if (version !== revision) return;
@@ -366,7 +366,7 @@ async function loadDemo() {
     });
     refresh();
   } catch {
-    if (version === revision) setStatus("Для встроенного демо откройте страницу через локальный сервер или выберите три JSON из web/demo.", true);
+    if (version === revision) setStatus("To load the built-in demo, use the local server or select the three JSON files from web/demo.", true);
   }
 }
 
@@ -384,7 +384,7 @@ for (const key of ["case", "solution", "reroutes"]) {
       if (event.target.files[0] !== file) return;
       delete selected[key];
       refresh();
-      setStatus("Не удалось прочитать JSON: " + file.name, true);
+      setStatus("Could not read JSON: " + file.name, true);
     }
   });
 }
@@ -402,7 +402,7 @@ byId("play").addEventListener("click", () => {
   }
   if (minute >= model.end) minute = 0;
   running = true;
-  byId("play").textContent = "Пауза";
+  byId("play").textContent = "Pause";
   lastFrame = performance.now();
   frame = requestAnimationFrame(tick);
 });

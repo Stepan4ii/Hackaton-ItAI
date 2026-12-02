@@ -1,11 +1,11 @@
-# Веб-демо
+# Web Demo
 
-Визуализатор на HTML, CSS и JavaScript показывает движение фургонов, загрузку, состояние парковок, перекрытия и маршрутные листы. Вход — JSON сценария и решения с явными путями. Журнал объездов можно загрузить отдельно.
+The HTML, CSS, and JavaScript visualizer shows van movements and loads, station counts, road closures, and route sheets. It takes a scenario and a solution with explicit paths as JSON files. You can also load a separate reroute log.
 
-Запуск из корня проекта.
+Run this command from the repository root.
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Откройте `http://127.0.0.1:8000`. При открытии HTML с диска файлы из `demo/` можно выбрать вручную. Прототип проверяет связность и доступность рёбер, вместимость, запас парковок и срок перед воспроизведением. Для результатов сдачи используется официальный `benchmark.py`.
+Open [the local demo](http://127.0.0.1:8000). If you open the HTML file from disk, select the JSON files in `demo/` manually. Before playback, the visualizer checks edge connectivity and availability, capacity, station stock, and deadlines. Use the official `benchmark.py` for submission results.

@@ -27,9 +27,9 @@
     {"id": "K_B", "from": "K", "to": "B", "distance_km": 1.8, "travel_minutes": {"morning": 3.1, "daytime": 2.9, "evening": 3.7, "night": 2.1}}
   ],
   "stations": [
-    {"id": "Набережная", "node_id": "A", "available": 26, "target": 20},
-    {"id": "Городской парк", "node_id": "B", "available": 32, "target": 25},
-    {"id": "Площадь", "node_id": "K", "available": 92, "target": 105}
+    {"id": "Waterfront", "node_id": "A", "available": 26, "target": 20},
+    {"id": "City Park", "node_id": "B", "available": 32, "target": 25},
+    {"id": "Town Square", "node_id": "K", "available": 92, "target": 105}
   ],
   "trucks": [
     {"id": "v0", "start_node_id": "A", "capacity": 10, "initial_load": 0},

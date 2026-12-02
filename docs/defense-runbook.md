@@ -1,8 +1,8 @@
-# Защита Dior Armani Envelope
+# Dior Armani Envelope Defense
 
-[Редактируемые слайды](defense.html) открываются в браузере. Перед экспортом замените поля вклада и пятого участника на подтверждённые данные. Если кто-то не участвовал в работе, укажите это явно. Добавьте ссылку на репозиторий GitLab и распечатайте в PDF без колонтитулов, с фоном и с размером страницы из CSS. Итоговый файл для Moodle называется по команде.
+Open the [editable slides](defense.html) in a browser. Before exporting, fill in the fifth team member and confirm everyone's contribution. Record any inactive team members as such. Add the GitLab repository link, then print to PDF with backgrounds, the CSS page size, and headers and footers turned off. Use the team name for the Moodle PDF filename.
 
-## Подготовка живого демо
+## Prepare the live demo
 
 ```powershell
 $env:PYTHONPATH = 'src'
@@ -11,26 +11,26 @@ python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_deto
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-На `http://127.0.0.1:8000` уберите журнал встроенного примера. Загрузите `edge_closure_detour.json`, `detour.solution.json` и `detour.reroutes.json`. Проверьте 4,90 км, 8,00 мин, нулевой дефицит и один объезд. Нажмите «Старт». На первой минуте закрывается дорога X–D. На второй минуте фургон v0 достигает узла X и меняет путь на X–C–D. По окончании покажите остатки парковок, пустые фургоны и маршрутные листы.
+At [the local demo](http://127.0.0.1:8000), select **Clear log** to remove the built-in example log. Load `edge_closure_detour.json`, `detour.solution.json`, and `detour.reroutes.json`. Verify 4.90 km, 8.00 minutes, zero remaining deficit, and one reroute. Select **Play**. Road X-D closes at minute one. At minute two, van v0 reaches X and takes the X-C-D detour. At the end, show the station counts, empty vans, and route sheets.
 
-Если локальный сервер недоступен, откройте `web/index.html` с диска и загрузите те же JSON вручную.
+If the local server is unavailable, open `web/index.html` from disk and select the same JSON files.
 
-## Раскладка десяти минут
+## Ten-minute schedule
 
-| Интервал | Что показать |
+| Time | What to cover |
 | --- | --- |
-| 0:00–1:15 | Цель, граф, вместимость и сроки. |
-| 1:15–3:30 | Жадное назначение, A* и hill climbing. Объяснить порядок оптимизации. |
-| 3:30–6:00 | Запустить контрольный сценарий, показать перекрытие, объезд и маршрутные листы. |
-| 6:00–7:30 | Сравнить метрики, отметить компромисс в Hard. |
-| 7:30–9:00 | Ограничения, дальнейшая работа, вклад и ссылка. |
-| 9:00–10:00 | Запас для переключения между браузером и слайдами. |
+| 0:00-1:15 | Goal, road graph, van capacity, and deadlines. |
+| 1:15-3:30 | Greedy assignment, A*, and hill climbing. Explain optimization priorities. |
+| 3:30-6:00 | Run the control scenario and show the closure, detour, and route sheets. |
+| 6:00-7:30 | Compare the benchmark metrics and explain the trade-off in the Hard group. |
+| 7:30-9:00 | Limitations, future work, team contributions, and the source repository. |
+| 9:00-10:00 | Buffer for switching between the browser and slides. |
 
-После защиты выделено пять минут на вопросы.
+A five-minute Q&A follows the talk.
 
-## Исходники для сдачи
+## Source repository for submission
 
-После слияния рабочей ветки в GitHub создайте пустой приватный проект GitLab. В командах подставьте URL проекта вместо примера.
+After merging the feature branch on GitHub, create an empty private project on GitLab. Replace the example URL with the project URL.
 
 ```powershell
 git fetch origin main
@@ -38,4 +38,4 @@ git remote add gitlab https://gitlab.com/NAMESPACE/PROJECT.git
 git push gitlab refs/remotes/origin/main:refs/heads/main
 ```
 
-Добавьте ссылку на GitLab на последний слайд. По условиям хакатона к дедлайну репозиторий для сдачи остаётся приватным. После дедлайна его нужно сделать публичным.
+Add the GitLab link to the last slide. The hackathon requires the submission repository to stay private until the deadline and become public afterward.

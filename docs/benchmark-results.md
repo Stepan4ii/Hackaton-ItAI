@@ -1,24 +1,24 @@
-# Результаты бенчмарка
+# Benchmark Results
 
-Официальный `benchmark.py` подтвердил полный план и нулевой дефицит во всех **1 000 сценариях** опубликованного `benchmarks_v2`. Пробег составил **65 160,20 км** против **101 239,60 км** у `greedy`, снижение на **35,64%**. Из 1 000 решений 984 короче `greedy`, 16 дают тот же пробег.
+The official `benchmark.py` evaluator confirmed complete plans and zero remaining deficit on all **1,000 scenarios** in the published `benchmarks_v2` dataset. Total distance was **65,160.20 km**, down **35.64%** from the `greedy` baseline of **101,239.60 km**. Of the 1,000 plans, 984 covered less distance and 16 tied the baseline.
 
-| Группа | Сценариев | Пробег `greedy`, км | Наш пробег, км | Снижение | Средний makespan `greedy`, мин | Наш средний makespan, мин |
+| Group | Scenarios | Greedy distance, km | Our distance, km | Reduction | Greedy mean makespan, min | Our mean makespan, min |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Easy | 331 | 6 087,01 | 4 725,15 | 22,37% | 24,99 | 21,89 |
-| Medium | 330 | 23 694,93 | 15 906,24 | 32,87% | 61,83 | 57,37 |
-| Hard | 330 | 71 431,06 | 44 503,61 | 37,70% | 112,10 | 113,96 |
-| Контрольные | 9 | 26,60 | 25,20 | 5,26% | 5,33 | 5,78 |
-| **Всего** | **1 000** | **101 239,60** | **65 160,20** | **35,64%** | **65,71** | **63,84** |
+| Easy | 331 | 6,087.01 | 4,725.15 | 22.37% | 24.99 | 21.89 |
+| Medium | 330 | 23,694.93 | 15,906.24 | 32.87% | 61.83 | 57.37 |
+| Hard | 330 | 71,431.06 | 44,503.61 | 37.70% | 112.10 | 113.96 |
+| Control | 9 | 26.60 | 25.20 | 5.26% | 5.33 | 5.78 |
+| **Total** | **1,000** | **101,239.60** | **65,160.20** | **35.64%** | **65.71** | **63.84** |
 
-Пробег суммируется по всем поездкам в группе. Makespan — время завершения последнего фургона. В таблице приведено среднее значение этой метрики по сценариям. В Hard среднее время выше на 1,87 минуты при сокращении пробега на 37,70%. Все поездки уложились в сроки сценариев.
+The table sums trip distances within each group. Makespan is the finish time of the last van, averaged across scenarios. In the Hard group, mean makespan rose by 1.87 minutes while distance fell by 37.70%. All trips met their scenario deadlines.
 
-Оба решения проверялись одним оценщиком с явными путями. Для `greedy` сначала воспроизвели поставляемый план остановок и извлекли фактически проеханные `edge_ids`, затем проверили этот же путь в явном режиме. Скрипт сверяет хеш каждого сценария с манифестом и значения двух метрик со своим отчётом. Журнал решателя зафиксировал 33 перестроения. Данные подтверждают улучшение относительно `greedy` на этом наборе. Оценка глобального оптимума не проводилась.
+The same evaluator checked both methods with explicit paths. For `greedy`, the script first replayed the supplied stop plan, extracted its traveled `edge_ids`, and then reevaluated the explicit plan. The script compares each scenario's hash with the manifest and checks both metrics against its own report. The solver logged 33 reroutes. The results quantify the improvement over `greedy` on this dataset. A global optimality gap was not measured.
 
-## Воспроизведение
+## Reproduce the results
 
 ```powershell
 $env:PYTHONPATH = 'src'
 python -m scooter_rebalance.benchmarks benchmarks_v2 --moves 4
 ```
 
-По каждому сценарию записывается строка в `results/comparison.csv`. Сводка по группам записывается в `results/summary.json`.
+The per-scenario results go in `results/comparison.csv`. The group summary goes in `results/summary.json`.

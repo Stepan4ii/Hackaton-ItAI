@@ -1,54 +1,54 @@
-# Рабочие заметки
+# Project Notes
 
-## Стиль проекта
+## Conventions
 
-- Python 3.13 и стандартная библиотека. Код алгоритма, модели и симуляции — в `src/scooter_rebalance/`. Python-модули и функции именуются `snake_case`.
-- Веб-демо — в `web/`. Планируемые файлы — `index.html`, `styles.css` и `app.js`. Стек — HTML, CSS и JavaScript без фронтенд-фреймворка. Для обмена данными с Python используем JSON.
-- Проверки `unittest` — в `tests/`, имена `test_*.py`. Workflow CI — в `.github/workflows/`.
-- Сводка измерений и материалы защиты хранятся в `docs/`. Их можно менять и проверять вместе с кодом. Сгенерированные файлы прогонов остаются в `results/`.
-- Основная ветка `main`. Рабочие ветки `feat/<topic>`, `fix/<topic>` и `docs/<topic>`. Изменения проходят через PR после первого пуша.
-- Коммиты с префиксом `feat:`, `fix:`, `docs:` или `chore:` содержат краткую суть и упоминание обновлённых файлов памяти. При изменении плана, состояния или решений соответствующий Markdown входит в тот же коммит.
-- MIT распространяется на код команды. Локальные материалы курса и результаты прогонов исключены из индекса.
+- Use English for project documentation, UI strings, code comments, demo data, and presentation materials.
+- The solver, model, and simulator use Python 3.13 and the standard library. They live in `src/scooter_rebalance/`. Use `snake_case` for Python modules and functions.
+- The frontend lives in `web/` and uses `index.html`, `styles.css`, and `app.js` without a framework. JSON is the exchange format with Python.
+- The `unittest` suite lives in `tests/` under `test_*.py`. CI workflows live in `.github/workflows/`.
+- Benchmark summaries and defense materials live in `docs/`. Generated run files go in `results/`.
+- The default branch is `main`. Name working branches `feat/<topic>`, `fix/<topic>`, or `docs/<topic>`. Make changes through pull requests after the initial push.
+- Prefix commits with `feat:`, `fix:`, `docs:`, or `chore:`. Summarize the change and mention any updated project notes. Commit changes to the plan, status, or decisions alongside the relevant code.
+- MIT applies to the team's code. Git ignores local copies of the course materials and generated run results.
 
-## Доступные скиллы и плагины
+## Tools and skills
 
-- PowerShell, Git, Python 3.13 и `uv` обнаружены. Git-автор задан локально. `gh`, `glab`, Ruff и Black не найдены в PATH. Дополнительные инструменты не устанавливались.
-- Навык `pdf:pdf` использован на этапе чтения лекции. Python и Poppler предоставлены локальным окружением Codex для работы с PDF.
-- Готового GitHub-коннектора в этом сеансе нет. Для первичной настройки используется веб-интерфейс GitHub, для операций с ветками и пуша — Git.
-- Поставляемые `benchmark.py` и визуализатор используются для проверки и демо.
+- PowerShell, Git, Python 3.13, and `uv` are available. Git author details are configured locally. `gh`, `glab`, Ruff, and Black were absent from PATH.
+- The PDF skill was used to review the lecture. The local Codex runtime provides Python and Poppler for PDF checks.
+- GitHub settings are managed in the browser. Git handles branches and pushes. The supplied `benchmark.py` and visualizer guide inform evaluation and the demo formats.
 
-## GitHub-настройка
+## GitHub setup
 
-- Репозиторий — [Stepan4ick/Hackaton-ItAI](https://github.com/Stepan4ick/Hackaton-ItAI), личный аккаунт `Stepan4ick`. Локальный `origin` указывает на этот репозиторий по HTTPS.
-- После смены видимости 2 декабря анонимный запрос потребовал авторизацию. Через Git Credential Manager успешно отправили исходную `main`, дальнейший код идёт в `feat/routing-prototype`.
-- Владелец сообщил, что добавил `kkmlmust`, `BratishkaDurovaTg`, `quaaow`. Статус принятия приглашений отдельно не проверялся. Четвёртый участник будет добавлен позже.
-- PR-флоу — изменения через pull request в `main`. Рабочая ветка отправлена на GitHub. Защита ветки и создание PR через интерфейс GitHub пока не подтверждены. На GitHub Free для приватного репозитория PR-флоу соблюдается командой без серверного принуждения. [Документация GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
-- CI — workflow `Python checks`, запуск на push и pull request в `main`. Локально проходят четыре теста, удалённый статус Actions отдельно не проверялся.
-- Темы — `hackathon`, `scooter-rebalancing`, `routing`. Добавление ожидается.
-- GitLab для сдачи — проекта пока нет, по сообщению владельца. Репозиторий для сдачи должен быть приватным до дедлайна и публичным после него.
+- [Stepan4ick/Hackaton-ItAI](https://github.com/Stepan4ick/Hackaton-ItAI) belongs to the personal account `Stepan4ick`. The local `origin` uses HTTPS.
+- On December 2, the anonymous Git request required sign-in after the repository became private. The initial `main` push succeeded through Git Credential Manager. Development continued in `feat/routing-prototype`.
+- The owner reported adding `kkmlmust`, `BratishkaDurovaTg`, and `quaaow`. Invitation acceptance was not independently checked. One teammate remains to be added.
+- Open changes to `main` through a pull request. The working branch has been pushed. The pull request and branch protection are pending confirmation. On GitHub Free, a private repository requires the team to follow the pull request workflow by agreement. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
+- The `Python checks` workflow runs on pushes to `main` and pull requests into `main`. Four tests passed locally. The remote Actions status was not independently checked.
+- The planned repository topics are `hackathon`, `scooter-rebalancing`, and `routing`.
+- The owner reported that the submission GitLab project does not exist yet. Keep it private until the deadline and make it public afterward.
 
-## Форматы и проверка
+## Formats and verification
 
-- Вход `benchmarks_v2` включает `nodes`, `edges`, `stations`, `trucks`, `events`, `period`, `deadline_minutes`. У рёбер отдельные ID для разных направлений и время проезда по периодам.
-- Решение содержит корневой `routes` с записями `truck_id` и `stops`. Остановка содержит `station_id`, `pickup`, `drop` и явные `edge_ids`. Для остановки в текущем узле путь — `[]`. Разгрузка выполняется раньше погрузки.
-- Изменения пути идут в отдельный журнал `reroutes`. Симулятор узнаёт о перекрытии в момент события. Уже начатый проезд разрешён, новые въезды на ребро с этого момента закрыты.
-- `complete`, запасы, вместимость и сроки проверяются до сравнения двух метрик. `distance_km` — первичная цель оптимизации, `makespan_minutes` при равном пробеге — критерий проекта. `greedy` — базовая эвристика для сравнения.
-- Команды запуска и проверки описаны в [README.md](README.md). Для независимой оценки используем `python benchmarks_v2/benchmark.py evaluate <case.json> <solution.json>`.
+- `benchmarks_v2` input includes `nodes`, `edges`, `stations`, `trucks`, `events`, `period`, and `deadline_minutes`. Each direction has its own edge ID and travel times for each period.
+- A solution contains a top-level `routes` array with `truck_id` and `stops`. A stop contains `station_id`, a `pickup` or `drop`, and explicit `edge_ids`. Use `[]` when the station is at the current node. Apply drop-offs before pickups.
+- The solver records route changes in a separate `reroutes` log. A van can finish a road segment it has entered. It cannot enter a segment once it has closed.
+- Check completion, stock, capacity, and deadlines before comparing metrics. Optimize `distance_km` first and break ties with `makespan_minutes`. Use `greedy` as the baseline.
+- See [README.md](README.md) for commands. Use `python benchmarks_v2/benchmark.py evaluate <case.json> <solution.json>` for independent verification.
 
-## Реализация маршрутов
+## Routing
 
-- Жадный конструктор подбирает пары избыток–дефицит и сравнивает варианты по времени или пробегу на один самокат. Одна перевозка помещается в фургон и заканчивается полной разгрузкой. Результаты всех фургонов совместимы: погрузки используют только исходные излишки, а разгрузки заполняют только дефициты.
-- Для A* используется нижняя оценка пути по исходному графу, вычисленная обратным поиском. Удаление дорог не уменьшает эту оценку. Маршрут между парковками можно строить по минутам или километрам, используя вторую метрику для равенства.
-- `Simulator` учитывает только события, наступившие к моменту въезда на очередное ребро. При достижении следующего узла выбирает новый путь, если перекрытая дорога осталась в запланированном участке. Журнал пишется самим решателем. Официальный оценщик в явном режиме отдельно проверяет путь и не записывает собственные объезды.
-- Hill climbing переставляет перевозки внутри маршрута, переносит их между фургонами и пробует обмены. По умолчанию выполняется до четырёх принятых улучшений. Перевозки остаются неделимыми парами операций. Варианты с превышением срока или вместимости исключаются, сравнение идёт по пробегу, затем по времени завершения.
-- Команда `python -m scooter_rebalance.benchmarks benchmarks_v2` сверяет SHA-256 из манифеста и повторно оценивает `greedy` с его фактическими `edge_ids`. Из исходного манифеста успешно проверены все 1 000 сценариев. Подробности в [сводке](docs/benchmark-results.md).
+- The greedy constructor matches surplus stations to deficits and ranks assignments by time or distance per scooter. Each transfer fits in one van and ends with a complete drop-off. Pickups draw from initial surpluses and drop-offs fill initial deficits, so operations across vans are compatible.
+- A* uses a lower bound computed by a reverse search in the original graph. Road closures preserve the bound. Route by time or distance and use the other metric to break ties.
+- The simulator considers only closure events that have occurred by the time a van attempts to enter its next edge. At the next junction, it recalculates the path if a closure affects the remaining segment. The solver logs the reroute and the official evaluator verifies the explicit path.
+- Hill climbing reorders transfers, moves them across vans, and tries exchanges. It accepts up to four improvements by default. Transfers remain indivisible pickup and drop-off pairs. Only feasible candidates compete on distance and then makespan.
+- `python -m scooter_rebalance.benchmarks benchmarks_v2` verifies the manifest's SHA-256 hashes and replays `greedy` with the actual explicit paths. The original manifest's 1,000 scenarios passed. See the [summary](docs/benchmark-results.md).
 
-## Веб-демо
+## Web demo
 
-- Собственная страница на HTML, CSS и JavaScript. Форматы совпадают с руководством визуализатора. Встроенный сценарий в `web/demo/` создан для проекта, решение и журнал сгенерированы Python-решателем.
-- Запуск `python -m http.server 8000 --bind 127.0.0.1 --directory web`. В браузере проверены импорт файлов, анимация объезда, перемотка и сброс, мобильная ширина и неверный JSON. Использованы навык Playwright и библиотека Playwright из окружения Codex со штатным Chrome. CLI-пакета в кеше не было, дополнительные инструменты не устанавливались.
+- The project has its own HTML, CSS, and JavaScript page. The file formats follow the visualizer guide. The built-in scenario in `web/demo/` was created for the project. Its solution and reroute log come from the Python solver.
+- Run `python -m http.server 8000 --bind 127.0.0.1 --directory web`. The browser checks covered file imports, reroute playback, seeking and resetting, a mobile viewport, and invalid JSON. The Playwright skill and the bundled Playwright library with Chrome were used without installing additional tools.
 
-## Защита
+## Defense
 
-- Подтверждённое название команды — Dior Armani Envelope. В редактируемых слайдах оставлены поля для пятого участника, фактического вклада и GitLab.
-- [Черновик PDF](docs/defense-draft.pdf) экспортирован из [HTML](docs/defense.html) с помощью Chrome через Playwright. Использованы рекомендации навыков Presentations и PDF. Все восемь страниц проверены текстом и визуально после рендера Poppler. [Сценарий защиты](docs/defense-runbook.md) включает прогон `edge_closure_detour`.
+- The confirmed team name is Dior Armani Envelope. The editable slides have placeholders for the fifth team member, actual contributions, and GitLab URL.
+- The [draft PDF](docs/defense-draft.pdf) is exported from the [HTML slides](docs/defense.html) with Chrome through Playwright. The Presentations and PDF skills informed layout and verification. Poppler renders all eight pages for visual checks. The [defense runbook](docs/defense-runbook.md) includes `edge_closure_detour`.

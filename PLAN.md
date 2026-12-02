@@ -1,32 +1,32 @@
-# План хакатона
+# Hackathon Plan
 
-## Цель
+## Goal
 
-Доставить самокаты из парковок с избытком в парковки с дефицитом. Уложиться в срок сценария и вместимость фургонов, сократить общий пробег и показать реакцию на перекрытие дороги во время движения.
+Move scooters from stations with surplus stock to stations with a deficit. Meet the scenario deadline and van capacity limits, reduce total distance, and show how the router responds to a road closure during a trip.
 
-## План
+## Plan
 
-1. Создать приватный GitHub-репозиторий, загрузить каркас в `main`, подключить участников и настроить PR и CI. Подготовить перенос в GitLab для сдачи.
-2. Читать сценарии `benchmarks_v2`, валидировать вход и построить базовый план перевозок. Учитывать период суток, стартовые позиции фургонов и объёмы погрузки и разгрузки.
-3. Реализовать поиск пути A* и событийную симуляцию поездок. При перекрытии перестраивать оставшийся путь из доступного узла, записывать проеханные рёбра и события перепланирования.
-4. Улучшить суммарный пробег локальным поиском по порядку перевозок и их назначению фургонам. Допускать только полные решения в срок и с соблюдением вместимости. При равном пробеге предпочитать меньший makespan.
-5. Проверить девять контрольных и все 1 000 опубликованных сценариев. Сравнить с `greedy` на одних входах и в явном режиме путей. Подготовить результаты по сложности.
-6. Подключить веб-демо к JSON сценария, решения и журналу перепланирования. Использовать предоставленный визуализатор как отправную точку.
-7. Подготовить `TeamName.PDF`, репозиторий GitLab и живое демо. В презентации указать вклад участников, алгоритмы, результаты, плюсы и минусы, дальнейшую работу и использованные дополнения других команд, если они есть.
+1. Create a private GitHub repository, push the scaffold to `main`, add teammates, and set up pull requests and CI. Prepare to move the code to GitLab for submission.
+2. Load and validate `benchmarks_v2` scenarios and build an initial transfer plan. Account for the time window, starting van positions, pickups, and drop-offs.
+3. Implement A* and a trip simulation driven by closure events. Recalculate affected paths from the next accessible node and record the traveled edges and reroute events.
+4. Use local search to improve total distance by changing the order of transfers and reallocating them across vans. Consider only complete plans that respect capacity and the deadline. Break distance ties on makespan.
+5. Check the nine control cases and all 1,000 published scenarios. Compare against `greedy` on the same inputs using explicit paths and report outcomes by difficulty.
+6. Build a web demo that loads the scenario, solution, and reroute log as JSON. Use the supplied visualizer as a reference for the data formats.
+7. Prepare `TeamName.PDF`, the GitLab repository, and the live demo. Cover team contributions, algorithms, results, strengths and limitations, future work, and features borrowed from other teams, if any.
 
-## Критерии демо
+## Demo criteria
 
-- У каждого фургона видны назначенные парковки, операции с самокатами, последовательность дорог и время проезда.
-- Событие перекрытия меняет оставшийся путь в ходе симуляции. В журнале видны событие, узел и выбранный объезд.
-- Оценщик подтверждает `complete: true`, нулевой дефицит и соблюдение дедлайна. На экране видны `distance_km` и `makespan_minutes`.
-- Демо и выступление укладываются в 10 минут. На вопросы выделено ещё 5 минут.
+- Show the assigned stations, pickups and drop-offs, road sequence, and travel times for each van.
+- Show a closure that changes the remaining path during simulation. The log shows the event, junction, and chosen detour.
+- The evaluator confirms `complete: true`, zero remaining deficit, and completion within the deadline. The display shows `distance_km` and `makespan_minutes`.
+- Fit the demo and talk into 10 minutes, with a separate five-minute Q&A.
 
-## Распределение задач
+## Team responsibilities
 
-Команда — Dior Armani Envelope. Имена и фактический вклад уточняются перед сдачей. Предлагаемые направления: входные данные и экспорт, поиск путей и события, оптимизация распределения, бенчмарки и проверки, веб-демо и материалы защиты.
+The team is Dior Armani Envelope. Confirm names and actual contributions before submission. The work covers input and export formats, pathfinding and events, transfer optimization, benchmark verification, web visualization, and defense materials.
 
-## Сроки из лекции
+## Course deadlines
 
-- 2 декабря 2026 года до 19:00 — общий PDF с составами команд в Telegram.
-- 3 декабря до 08:50 — `TeamName.PDF` в Moodle. Ссылка в презентации должна вести на GitLab. До дедлайна репозиторий для сдачи приватный, после него публичный.
-- 3 декабря до 10:30 — преподаватели объявляют порядок защиты и аудитории. Защиты начинаются в 11:00.
+- December 2, 2026, 19:00. Post the consolidated team roster PDF in Telegram.
+- December 3, 08:50. Submit `TeamName.PDF` in Moodle. The presentation must link to the GitLab repository. Keep the submission repository private until the deadline and make it public afterward.
+- December 3, 10:30. Instructors announce the defense order and rooms. Defenses begin at 11:00.

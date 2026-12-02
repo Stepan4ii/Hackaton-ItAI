@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Dior Armani Envelope — защита хакатона</title>
+  <title>Dior Armani Envelope Hackathon Defense</title>
   <style>
     @page { size: 13.33333in 7.5in; margin: 0; }
     :root {
@@ -68,119 +68,119 @@
 <body>
   <section class="cover">
     <p class="team">Dior Armani Envelope</p>
-    <h1>Перераспределение<br>самокатов</h1>
-    <p>Планирование перевозок и перестроение маршрута при перекрытии дороги</p>
-    <footer>Introduction to AI, Innopolis University, 3 декабря 2026 года</footer>
+    <h1>Scooter<br>Rebalancing</h1>
+    <p>Planning scooter transfers and rerouting vans after road closures</p>
+    <footer>Introduction to AI, Innopolis University, December 3, 2026</footer>
   </section>
 
   <section>
-    <h2>Постановка задачи</h2>
-    <p>Перевезти самокаты с парковок с избытком на парковки с дефицитом до начала следующего периода суток.</p>
+    <h2>Problem Statement</h2>
+    <p>Move scooters from stations with surplus stock to stations with a deficit before the next time window.</p>
     <div class="columns">
       <div>
-        <h3>Ограничения</h3>
+        <h3>Constraints</h3>
         <ul>
-          <li>150–200 самокатов и 2–5 фургонов.</li>
-          <li>Каждый фургон начинает пустым. Вместимость — 10 самокатов.</li>
-          <li>Дороги образуют направленный граф. Время проезда зависит от периода суток.</li>
+          <li>150–200 scooters and 2–5 vans.</li>
+          <li>Each van starts empty and can carry up to 10 scooters.</li>
+          <li>Roads form a directed graph. Travel times depend on the time of day.</li>
         </ul>
       </div>
       <div>
-        <h3>Что считаем</h3>
+        <h3>Evaluation Metrics</h3>
         <ul>
-          <li>Суммарный пробег фургонов в километрах.</li>
-          <li>Makespan — время завершения последнего фургона.</li>
-          <li>Полнота плана, вместимость, срок и остаточный дефицит проверяются для каждого сценария.</li>
+          <li>Total distance traveled by the vans in kilometers.</li>
+          <li>Makespan is the finish time of the last van.</li>
+          <li>For each scenario, check plan completion, capacity, the deadline, and any remaining deficit.</li>
         </ul>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>Планирование и поиск пути</h2>
+    <h2>Planning and Pathfinding</h2>
     <div class="steps">
-      <div class="step"><b>1</b><div><h3>Жадное назначение</h3><p>Связываем избытки с дефицитами. Проверяем несколько вариантов назначения по времени и пробегу на самокат.</p></div></div>
-      <div class="step"><b>2</b><div><h3>A*</h3><p>Строим путь по минутам или километрам. Нижняя оценка берётся из графа до перекрытий. Закрытые рёбра исключаем при поиске.</p></div></div>
-      <div class="step"><b>3</b><div><h3>Hill climbing</h3><p>Пробуем перестановки и обмены перевозок. Из полных планов в срок выбираем меньший пробег. При равном пробеге выбираем меньший makespan.</p></div></div>
+      <div class="step"><b>1</b><div><h3>Greedy Assignment</h3><p>Match surpluses to deficits. Try several assignments ranked by time or distance per scooter.</p></div></div>
+      <div class="step"><b>2</b><div><h3>A*</h3><p>Find paths by time or distance. Use a lower bound from the graph before closures and skip closed edges.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Hill climbing</h3><p>Reorder or exchange transfers. Among complete plans that meet the deadline, minimize distance, then makespan.</p></div></div>
     </div>
   </section>
 
   <section>
-    <h2>Объезд при перекрытии</h2>
+    <h2>Rerouting After a Road Closure</h2>
     <div class="columns demo">
       <div>
-        <p>Фургон заканчивает уже начатый проезд. Если перекрытие затронуло оставшийся путь, A* строит объезд из следующего узла.</p>
-        <p>Симулятор сохраняет момент перестроения, закрытые рёбра и новый путь. Веб-демо показывает этот журнал при воспроизведении.</p>
-        <p><strong>Живой прогон</strong> <code>edge_closure_detour</code>. Оценщик подтверждает 4,90 км, 8,00 мин и нулевой дефицит.</p>
+        <p>The van finishes the segment it has entered. If the closure affects the remaining route, A* finds a detour from the next junction.</p>
+        <p>The simulator records when the van rerouted, which roads closed, and which detour it took. The demo displays the log during playback.</p>
+        <p><strong>Live demo</strong> <code>edge_closure_detour</code>. The evaluator confirms 4.90 km, 8.00 min, and zero remaining deficit.</p>
       </div>
       <figure>
-        <img src="figures/defense-map.png" alt="Веб-демо. Красный пунктир обозначает перекрытие, голубая линия показывает объезд фургона.">
-        <figcaption>Встроенный сценарий. Перекрытие на 1,4 минуты, перестроение из узла J на 2,4 минуты.</figcaption>
+        <img src="figures/defense-map.png" alt="The dashed red line marks the road closure. The cyan line shows the van's detour.">
+        <figcaption>Built-in scenario. The road closes at minute 1.4. The van reroutes from junction J at minute 2.4.</figcaption>
       </figure>
     </div>
   </section>
 
   <section>
-    <h2>Результаты 1 000 сценариев</h2>
-    <p><strong>На 35,64% меньше километров.</strong> Все планы полные и уложились в сроки.</p>
+    <h2>Results Across 1,000 Scenarios</h2>
+    <p><strong>35.64% less distance than greedy.</strong> Every plan completed within its deadline.</p>
     <table class="numbers">
-      <thead><tr><th>Группа</th><th>Сценариев</th><th>Пробег greedy, км</th><th>Наш пробег, км</th><th>Makespan greedy, мин</th><th>Наш makespan, мин</th></tr></thead>
+      <thead><tr><th>Group</th><th>Scenarios</th><th>Greedy distance, km</th><th>Our distance, km</th><th>Greedy makespan, min</th><th>Our makespan, min</th></tr></thead>
       <tbody>
-        <tr><td>Easy</td><td>331</td><td>6 087,01</td><td>4 725,15</td><td>24,99</td><td>21,89</td></tr>
-        <tr><td>Medium</td><td>330</td><td>23 694,93</td><td>15 906,24</td><td>61,83</td><td>57,37</td></tr>
-        <tr><td>Hard</td><td>330</td><td>71 431,06</td><td>44 503,61</td><td>112,10</td><td>113,96</td></tr>
-        <tr><td>Контрольные</td><td>9</td><td>26,60</td><td>25,20</td><td>5,33</td><td>5,78</td></tr>
-        <tr><td>Всего</td><td>1 000</td><td>101 239,60</td><td>65 160,20</td><td>65,71</td><td>63,84</td></tr>
+        <tr><td>Easy</td><td>331</td><td>6,087.01</td><td>4,725.15</td><td>24.99</td><td>21.89</td></tr>
+        <tr><td>Medium</td><td>330</td><td>23,694.93</td><td>15,906.24</td><td>61.83</td><td>57.37</td></tr>
+        <tr><td>Hard</td><td>330</td><td>71,431.06</td><td>44,503.61</td><td>112.10</td><td>113.96</td></tr>
+        <tr><td>Control</td><td>9</td><td>26.60</td><td>25.20</td><td>5.33</td><td>5.78</td></tr>
+        <tr><td>Total</td><td>1,000</td><td>101,239.60</td><td>65,160.20</td><td>65.71</td><td>63.84</td></tr>
       </tbody>
     </table>
-    <p class="context">Пробег суммируется, makespan усредняется по сценариям. Оба метода проверены одним оценщиком с явными <code>edge_ids</code>.</p>
+    <p class="context">Distance is the group total and makespan is the average across scenarios. The same evaluator checked both methods with explicit <code>edge_ids</code>.</p>
   </section>
 
   <section>
-    <h2>Плюсы и ограничения</h2>
+    <h2>Strengths and Limitations</h2>
     <div class="columns">
       <div>
-        <h3>Плюсы</h3>
+        <h3>Strengths</h3>
         <ul>
-          <li>Оценщик проверяет каждый предъявленный путь и фактическое время въезда на дорогу.</li>
-          <li>Журнал объездов и маршрутные листы показывают решения по каждому фургону.</li>
-          <li>984 сценария дали меньший пробег, 16 — такой же.</li>
+          <li>The evaluator checks each submitted path and the time each van enters a road.</li>
+          <li>Reroute logs and route sheets show the decisions for each van.</li>
+          <li>Distance fell in 984 scenarios and stayed the same in 16.</li>
         </ul>
       </div>
       <div>
-        <h3>Ограничения</h3>
+        <h3>Limitations</h3>
         <ul>
-          <li>Жадный поиск и hill climbing дают эвристическое решение. Глобальный оптимум не доказан.</li>
-          <li>В Hard средний makespan выше на 1,87 минуты. Пробег в этой группе ниже на 37,70%.</li>
-          <li>Один рейс везёт партию с одной парковки на другую.</li>
+          <li>Greedy search and hill climbing provide no guarantee of global optimality.</li>
+          <li>In the Hard group, mean makespan rose by 1.87 minutes and distance fell by 37.70%.</li>
+          <li>Each trip carries one batch between two stations.</li>
         </ul>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>Дальнейшая работа</h2>
+    <h2>Future Work</h2>
     <div class="steps">
-      <div class="step"><b>1</b><div><h3>Погрузка и выгрузка в нескольких зонах</h3><p>Объединять совместимые партии в одном рейсе и проверять ёмкость на каждой остановке.</p></div></div>
-      <div class="step"><b>2</b><div><h3>Измерение качества оптимизации</h3><p>Решить малые сценарии точно и измерить разрыв между эвристикой и оптимумом.</p></div></div>
-      <div class="step"><b>3</b><div><h3>Проверка с новыми событиями</h3><p>Подавать перекрытия в симуляцию извне и измерять задержку перестроения и остаток до срока.</p></div></div>
+      <div class="step"><b>1</b><div><h3>Multi-Stop Pickups and Drop-Offs</h3><p>Combine compatible batches in one trip and check capacity at each stop.</p></div></div>
+      <div class="step"><b>2</b><div><h3>Optimality Gap</h3><p>Solve small scenarios exactly and compare the optimum with our heuristic.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Testing New Road Closures</h3><p>Inject new closures during simulation and measure reroute latency and time left before the deadline.</p></div></div>
     </div>
   </section>
 
   <section class="roster">
-    <h2>Команда и исходники</h2>
+    <h2>Team and Source Code</h2>
     <table>
-      <thead><tr><th>Участник</th><th>Фактические обязанности и вклад</th></tr></thead>
+      <thead><tr><th>Team member</th><th>Responsibilities and contributions</th></tr></thead>
       <tbody>
-        <tr><td>Stepan4ick</td><td class="placeholder">[Подтвердить вклад]</td></tr>
-        <tr><td>kkmlmust</td><td class="placeholder">[Подтвердить вклад]</td></tr>
-        <tr><td>BratishkaDurovaTg</td><td class="placeholder">[Подтвердить вклад]</td></tr>
-        <tr><td>quaaow</td><td class="placeholder">[Подтвердить вклад]</td></tr>
-        <tr><td class="placeholder">[Пятый участник]</td><td class="placeholder">[Подтвердить вклад]</td></tr>
+        <tr><td>Stepan4ick</td><td class="placeholder">[Confirm contribution]</td></tr>
+        <tr><td>kkmlmust</td><td class="placeholder">[Confirm contribution]</td></tr>
+        <tr><td>BratishkaDurovaTg</td><td class="placeholder">[Confirm contribution]</td></tr>
+        <tr><td>quaaow</td><td class="placeholder">[Confirm contribution]</td></tr>
+        <tr><td class="placeholder">[Fifth team member]</td><td class="placeholder">[Confirm contribution]</td></tr>
       </tbody>
     </table>
-    <p class="context">Рабочие исходники в <a href="https://github.com/Stepan4ick/Hackaton-ItAI">GitHub</a>. <span class="placeholder">[Добавить ссылку GitLab для сдачи]</span></p>
-    <p class="context">Для оценки использован общий комплект <code>benchmarks_v2</code>. Веб-демо входит в прототип.</p>
+    <p class="context">Development repository on <a href="https://github.com/Stepan4ick/Hackaton-ItAI">GitHub</a>. <span class="placeholder">[Add the GitLab submission link]</span></p>
+    <p class="context">Evaluation uses the shared <code>benchmarks_v2</code> suite. The web demo is part of the prototype.</p>
   </section>
 </body>
 </html>
