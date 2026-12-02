@@ -1,5 +1,7 @@
 """A* search with admissible lower bounds from the unblocked graph."""
 
+from __future__ import annotations
+
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache

@@ -1,5 +1,7 @@
 """Read and validate a benchmarks_v2 scenario."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from math import isfinite
 

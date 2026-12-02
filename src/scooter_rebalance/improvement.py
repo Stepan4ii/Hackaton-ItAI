@@ -49,12 +49,12 @@ def improve(simulator, plan, results, mode, max_moves):
                 updated = {key: simulator.route(key, route, mode) for key, route in changes.items()}
             except InfeasiblePlan:
                 continue
-            proposed = results | updated
+            proposed = {**results, **updated}
             proposed_score = score(proposed)
             if proposed_score < best_score:
                 best_changes, best_results, best_score = changes, proposed, proposed_score
         if best_changes is None:
             break
-        plan |= best_changes
+        plan.update(best_changes)
         results = best_results
     return results

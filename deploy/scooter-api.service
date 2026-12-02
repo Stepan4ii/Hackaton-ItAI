@@ -6,11 +6,11 @@ After=network.target
 Type=simple
 User=deploy
 Group=deploy
-WorkingDirectory=/opt/scooter-rebalancing
-Environment=PYTHONPATH=/opt/scooter-rebalancing/src
+WorkingDirectory=/srv/introtoai/api
+Environment=PYTHONPATH=/srv/introtoai/api
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 -m scooter_rebalance.api --host 127.0.0.1 --port 8000
+ExecStart=/usr/bin/python3 -m scooter_rebalance.api --host 127.0.0.1 --port 8080
 Restart=on-failure
 RestartSec=2
 NoNewPrivileges=true

@@ -124,7 +124,7 @@ python3 -m scooter_rebalance.stress web/demo/case.json --at-minute 1.4 --output 
 4. deploys `web/dist/` and `src/scooter_rebalance/` over SSH on pushes to `main` when `DEPLOY_ENABLED` is set;
 5. restarts the `scooter-api` service and checks the page and `/api/health`.
 
-Production is `https://introtoai.mikyss.ru`. Deployment SSH joins the tailnet; setup, Tailscale ACL, secrets, TLS and the systemd unit are in [docs/HOSTING.md](docs/HOSTING.md); nginx and the service file are in [`deploy/`](deploy/).
+Production is `https://introtoai.mikyss.ru` on the VPS `185.204.0.12`. Deployment uses key-only SSH; setup, secrets, TLS and the systemd unit are in [docs/HOSTING.md](docs/HOSTING.md); nginx and the service file are in [`deploy/`](deploy/).
 
 ## Project layout
 

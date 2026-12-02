@@ -1,5 +1,7 @@
 """Simulate routes against closures revealed at their event times."""
 
+from __future__ import annotations
+
 from bisect import bisect_right
 from collections import Counter
 from dataclasses import dataclass

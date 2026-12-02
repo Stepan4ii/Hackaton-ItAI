@@ -1,5 +1,7 @@
 """HTTP API that solves uploaded benchmarks_v2 scenarios."""
 
+from __future__ import annotations
+
 import argparse
 import json
 from http import HTTPStatus

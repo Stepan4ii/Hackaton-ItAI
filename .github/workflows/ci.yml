@@ -64,13 +64,6 @@ jobs:
         with:
           name: site
           path: web/dist
-      - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-          ping: ${{ secrets.DEPLOY_HOST }}
       - name: Configure SSH
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -86,17 +79,17 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || 22 }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/var/www/introtoai' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/srv/introtoai/site' }}
         run: rsync -az --delete --timeout=120 -e "ssh -o ConnectTimeout=15 -p $DEPLOY_PORT" web/dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
       - name: Upload solver API
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || 22 }}
-          API_PATH: ${{ secrets.API_PATH || '/opt/scooter-rebalancing' }}
+          API_PATH: ${{ secrets.API_PATH || '/srv/introtoai/api' }}
         run: |
-          ssh -o ConnectTimeout=15 -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$API_PATH/src'"
-          rsync -az --delete --timeout=120 --exclude=__pycache__ -e "ssh -o ConnectTimeout=15 -p $DEPLOY_PORT" src/scooter_rebalance/ "$DEPLOY_USER@$DEPLOY_HOST:$API_PATH/src/scooter_rebalance/"
+          ssh -o ConnectTimeout=15 -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$API_PATH'"
+          rsync -az --delete --timeout=120 --exclude=__pycache__ -e "ssh -o ConnectTimeout=15 -p $DEPLOY_PORT" src/scooter_rebalance/ "$DEPLOY_USER@$DEPLOY_HOST:$API_PATH/scooter_rebalance/"
       - name: Restart solver API
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
