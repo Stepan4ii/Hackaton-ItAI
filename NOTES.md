@@ -4,7 +4,7 @@
 
 - Use English for project documentation, UI strings, code comments, demo data, and presentation materials.
 - The solver, model, and simulator use Python 3.13 and the standard library. They live in `src/scooter_rebalance/`. Use `snake_case` for Python modules and functions.
-- The frontend lives in `web/` and uses `index.html`, `styles.css`, and `app.js` without a framework. JSON is the exchange format with Python.
+- The frontend lives in `web/` and uses React 19 with Vite. Uploaded scenarios are solved by `src/scooter_rebalance/api.py`; Vite proxies `/api` in development and nginx proxies it in production.
 - The `unittest` suite lives in `tests/` under `test_*.py`. CI workflows live in `.github/workflows/`.
 - Benchmark summaries and defense materials live in `docs/`. Generated run files go in `results/`.
 - The default branch is `main`. Name working branches `feat/<topic>`, `fix/<topic>`, or `docs/<topic>`. Make changes through pull requests after the initial push.
@@ -47,7 +47,7 @@
 ## Web demo
 
 - The file formats follow the visualizer guide. Four presets use the same Riverside map to demonstrate a closure, open roads, a capacity limit, or evening traffic. The Python solver produces the routes and reroute logs. The chooser, map, and run summary are visible on startup. File imports and route sheets open on demand.
-- Open `web/index.html` directly from disk. A classic script loads `demo/bundle.js` without a network request. After changing the base scenario or its variants, set `PYTHONPATH` to `src` and run `python web/demo/build_bundle.py` from the repository root. Commit the regenerated bundle with its sources.
+- Run the demo with `npm install` and `npm run dev` in `web/`. The Vite build writes `web/dist/`. After changing the base scenario or its variants, set `PYTHONPATH` to `src` and run `python web/demo/build_bundle.py` from the repository root; it regenerates `web/src/demoPresets.js`. Commit the regenerated data with its sources.
 - Browser checks covered file imports, reroute playback, seeking and resetting, a mobile viewport, and invalid JSON. The Playwright skill and the bundled Playwright library with Chrome were used without installing additional tools.
 
 ## Defense

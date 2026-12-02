@@ -1,11 +1,41 @@
 # Web Demo
 
-The HTML, CSS, and JavaScript visualizer shows van movements and loads, station counts, road closures, and route sheets. It takes a scenario and a solution with explicit paths as JSON files. You can also load a separate reroute log.
+React 19 + Vite front end for the scooter rebalancing demo. It shows van movements, station stock, closures, detours, run metrics, route sheets and a closure stress test. Four scenarios are bundled at build time. Uploading a custom scenario sends it to the Python solver API, which returns routes and reroutes.
 
-Open `index.html` in your browser. Select Road closure, Open roads, Capacity limit, or Evening traffic, then select **Play**. A short description explains what changes in each run. Keep the files in `web/` together when moving or sharing the demo.
+## Development
 
-Before playback, the visualizer checks edge connectivity and availability, capacity, station stock, and deadlines. Use the official `benchmark.py` for submission results.
+Start the solver API from the repository root:
 
-For a built-in scenario, open **Road closure stress test** to see how individual closures at minute 1.4 affect the same van assignments and stop order. **Open roads** shows the cost of closing J → K. **Road closure** shows what happens if a second closure blocks the detour.
+```bash
+export PYTHONPATH=src
+python3 -m scooter_rebalance.api --port 8000
+```
 
-After updating the base scenario or preset definitions, regenerate `demo/bundle.js` from the repository root with `$env:PYTHONPATH = 'src'` and `python web/demo/build_bundle.py`.
+Then start Vite:
+
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Vite proxies `/api` to `127.0.0.1:8000`. Bundled scenarios work without the API; uploads need it.
+
+## Production build
+
+```bash
+npm run build    # writes dist/
+npm run preview  # serves dist/ locally
+```
+
+`dist/` is what the deploy workflow uploads to the server. `npm run preview` also proxies `/api` to the local solver.
+
+## Demo data
+
+Fixtures live in `demo/`. After changing the base scenario or the solver, regenerate the bundled presets from the repository root:
+
+```bash
+PYTHONPATH=src python3 web/demo/build_bundle.py
+```
+
+CI fails if `src/demoPresets.js` is stale.

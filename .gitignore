@@ -21,3 +21,7 @@ htmlcov/
 /vizualizator.html
 /vizualizator (2).html
 /results/
+.DS_Store
+node_modules/
+/web/dist/
+/pics/

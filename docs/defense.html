@@ -6,71 +6,175 @@
   <style>
     @page { size: 13.33333in 7.5in; margin: 0; }
     :root {
-      --paper: #f5f4ed;
-      --ink: #172a26;
-      --muted: #465e56;
-      --accent: #136c55;
-      --line: #c9d4c9;
-      font: 20pt/1.35 "Segoe UI", Arial, sans-serif;
+      --paper: #fbfbf7;
+      --canvas: #e4e7dd;
+      --ink: #16211a;
+      --muted: #56645a;
+      --faint: #738076;
+      --accent: #2f7a52;
+      --accent-soft: #eaf1e7;
+      --line: #d8ddd2;
+      --line-strong: #b9c1b5;
+      --solid: #1c2a20;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --serif: ui-serif, "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      color-scheme: light;
+      font: 20pt/1.45 var(--sans);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #d3ded7; color: var(--ink); }
+    body {
+      margin: 0;
+      padding: 18px 0;
+      background: var(--canvas);
+      color: var(--ink);
+      counter-reset: slide;
+    }
     section {
-      width: 13.33333in; height: 7.5in; position: relative; margin: 14px auto;
-      background: var(--paper); padding: .58in .69in; overflow: hidden;
+      width: 13.33333in;
+      height: 7.5in;
+      position: relative;
+      margin: 16px auto;
+      padding: .58in .7in;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
       break-after: page;
+      counter-increment: slide;
     }
     section:last-child { break-after: auto; }
+    section:not(.cover)::before {
+      content: counter(slide, decimal-leading-zero) " / 08";
+      position: absolute;
+      top: .42in;
+      right: .7in;
+      color: var(--faint);
+      font: 500 9.5pt/1 var(--mono);
+      letter-spacing: .04em;
+    }
+    section:not(.cover)::after {
+      content: "Dior Armani Envelope · Scooter Rebalancing";
+      position: absolute;
+      left: .7in;
+      bottom: .3in;
+      color: var(--faint);
+      font: 500 8.5pt/1 var(--mono);
+    }
     h1, h2, h3, p { margin: 0; }
-    h1 { font-size: 58pt; letter-spacing: -.055em; line-height: 1.03; }
-    h2 { font-size: 39pt; letter-spacing: -.04em; line-height: 1.1; margin-bottom: .28in; }
-    h3 { font-size: 24pt; letter-spacing: -.02em; margin-bottom: .1in; }
-    p + p { margin-top: .13in; }
-    a { color: var(--accent); }
+    h1 {
+      font-family: var(--serif);
+      font-size: 68pt;
+      font-weight: 500;
+      line-height: .98;
+      letter-spacing: -.045em;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 38pt;
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -.03em;
+      margin-bottom: .24in;
+    }
+    h3 { font-size: 17pt; font-weight: 650; letter-spacing: -.01em; margin-bottom: .1in; }
+    p + p { margin-top: .12in; }
+    a { color: var(--accent); text-underline-offset: .03in; }
     strong { color: var(--accent); }
-    code { font: .85em Consolas, monospace; }
-    footer { position: absolute; bottom: .28in; left: .69in; right: .69in; color: var(--muted); font-size: 11pt; }
-    .cover { display: grid; align-content: center; gap: .26in; background: #153c33; color: #f4f8e9; }
-    .cover p { color: #c9e6d5; max-width: 9.2in; }
-    .cover .team { color: #a6e2c7; font-size: 25pt; font-weight: 650; }
-    .cover footer { color: #b6d5c6; }
-    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: .45in; margin-top: .22in; }
-    .columns > div { min-width: 0; }
+    code {
+      padding: .01in .05in;
+      border: 0;
+      border-radius: 3px;
+      background: var(--accent-soft);
+      font: .82em/1 var(--mono);
+    }
+    footer {
+      position: absolute;
+      left: .7in;
+      right: .7in;
+      bottom: .3in;
+      color: var(--faint);
+      font: 500 8.5pt/1 var(--mono);
+    }
+    .cover {
+      display: grid;
+      align-content: center;
+      gap: .2in;
+      background:
+        linear-gradient(90deg, rgba(22, 33, 26, .05) 1px, transparent 1px) 0 0 / .32in .32in,
+        linear-gradient(rgba(22, 33, 26, .05) 1px, transparent 1px) 0 0 / .32in .32in,
+        var(--paper);
+    }
+    .cover .kicker { color: var(--accent); font: 500 12pt/1.4 var(--mono); letter-spacing: .02em; }
+    .cover h1 { margin-top: .08in; }
+    .cover .lede { max-width: 8.6in; color: var(--muted); font-size: 21pt; line-height: 1.35; }
+    .cover .team { margin-top: .12in; color: var(--ink); font: 500 16pt/1.2 var(--mono); }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: .3in; margin-top: .24in; }
+    .columns > div {
+      min-width: 0;
+      min-height: 3.9in;
+      padding: .26in .28in;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f3f5ee;
+    }
     .steps { display: grid; gap: .2in; }
-    .step { display: grid; grid-template-columns: .58in 1fr; gap: .14in; padding-top: .13in; border-top: 1px solid var(--line); }
-    .step > b { color: var(--accent); font-size: 28pt; line-height: 1.1; }
+    .step {
+      display: grid;
+      grid-template-columns: .52in 1fr;
+      gap: .16in;
+      padding-top: .15in;
+      border-top: 1px solid var(--line);
+    }
+    .step > b { color: var(--accent); font: 500 22pt/1.1 var(--mono); }
     .step p { max-width: 10.1in; }
-    .demo { grid-template-columns: 4.65in 1fr; gap: .32in; align-items: start; }
-    .demo p { font-size: 17pt; }
+    .demo { grid-template-columns: 4.9in 1fr; gap: .32in; align-items: start; }
+    .demo p { font-size: 16.5pt; line-height: 1.5; }
     .demo figure { margin: 0; min-width: 0; }
-    .demo img { display: block; max-width: 100%; max-height: 4.4in; border-radius: .09in; }
-    figcaption { margin-top: .08in; color: var(--muted); font-size: 13pt; }
-    ul { padding-left: .29in; margin: .12in 0 0; }
-    li { padding-left: .03in; margin-bottom: .12in; }
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 17pt; margin-top: .19in; font-variant-numeric: tabular-nums; }
-    th, td { padding: .075in .08in; border-bottom: 1px solid var(--line); text-align: left; }
-    thead th { font-size: 14pt; color: var(--muted); vertical-align: bottom; line-height: 1.22; }
+    .demo img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      max-height: 4.4in;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    figcaption { margin-top: .1in; color: var(--muted); font-size: 11.5pt; line-height: 1.4; }
+    ul { padding-left: .28in; margin: .1in 0 0; }
+    li { padding-left: .03in; margin-bottom: .1in; }
+    table {
+      width: 100%;
+      margin-top: .18in;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 15.5pt;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { padding: .08in .08in; border-bottom: 1px solid var(--line); text-align: left; }
+    thead th { color: var(--muted); font-size: 11pt; font-weight: 600; line-height: 1.22; vertical-align: bottom; }
     .numbers th:not(:first-child), .numbers td:not(:first-child) { text-align: right; }
-    .numbers th:first-child { width: 19%; }
-    .numbers tbody tr:last-child { font-weight: 700; }
-    .context { color: var(--muted); font-size: 15pt; margin-top: .17in; }
-    .roster table { margin-top: .09in; }
-    .roster th:first-child { width: 34%; }
+    .numbers td:not(:first-child) { font-family: var(--mono); font-size: .85em; }
+    .numbers th:first-child { width: 17%; }
+    .numbers tbody tr:last-child { border-top: 1.5px solid var(--line-strong); font-weight: 700; }
+    .context { margin-top: .17in; color: var(--muted); font-size: 13.5pt; line-height: 1.45; }
+    .roster table { margin-top: .09in; font-size: 13pt; }
+    .roster th:first-child { width: 30%; }
     .roster td { padding-block: .07in; }
-    .placeholder { color: #74462a; }
+    .placeholder { color: #9a5b2f; }
     @media print {
       * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-      body { background: white; }
-      section { margin: 0; }
+      body { padding: 0; background: white; }
+      section { margin: 0; border: 0; border-radius: 0; }
     }
   </style>
 </head>
 <body>
   <section class="cover">
-    <p class="team">Dior Armani Envelope</p>
+    <p class="kicker">Intro to AI · Innopolis University</p>
     <h1>Scooter<br>Rebalancing</h1>
-    <p>Planning scooter transfers and rerouting vans after road closures</p>
-    <footer>Introduction to AI, Innopolis University, December 3, 2026</footer>
+    <p class="lede">Planning scooter transfers and rerouting vans after road closures.</p>
+    <p class="team">Dior Armani Envelope</p>
+    <footer>December 3, 2026 · <a href="https://github.com/Stepan4ii/Hackaton-ItAI">Stepan4ii/Hackaton-ItAI</a></footer>
   </section>
 
   <section>
@@ -110,12 +214,12 @@
     <div class="columns demo">
       <div>
         <p>The van finishes the segment it has entered. If the closure affects the remaining route, A* finds a detour from the next junction.</p>
-        <p>The simulator records when the van rerouted, which roads closed, and which detour it took. The demo displays the log during playback.</p>
+        <p>The simulator records when the van rerouted, which roads closed, and which detour it took. Upload a scenario and the server runs the same planner; the UI replays the returned routes and reroutes. The viewer includes route sheets, a stress-test tab, and light/dark themes.</p>
         <p><strong>Live demo</strong> <code>edge_closure_detour</code>. The evaluator confirms 4.90 km, 8.00 min, and zero remaining deficit.</p>
       </div>
       <figure>
-        <img src="figures/defense-map.png" alt="The dashed red line marks the road closure. The purple line shows the van's detour.">
-        <figcaption>Road closure preset. The road closes at minute 1.4. The van reroutes from junction J at minute 2.4.</figcaption>
+        <img src="figures/defense-map.png" alt="Light-theme route map. The closed road is dashed red and the van's detour is purple.">
+        <figcaption>Light theme. The road closes at minute 1.4; Van 1 reroutes from junction J at minute 2.4.</figcaption>
       </figure>
     </div>
   </section>
@@ -172,15 +276,15 @@
     <table>
       <thead><tr><th>Team member</th><th>Responsibilities and contributions</th></tr></thead>
       <tbody>
-        <tr><td>Stepan4ick</td><td class="placeholder">[Confirm contribution]</td></tr>
-        <tr><td>kkmlmust</td><td class="placeholder">[Confirm contribution]</td></tr>
-        <tr><td>BratishkaDurovaTg</td><td class="placeholder">[Confirm contribution]</td></tr>
-        <tr><td>quaaow</td><td class="placeholder">[Confirm contribution]</td></tr>
-        <tr><td class="placeholder">[Fifth team member]</td><td class="placeholder">[Confirm contribution]</td></tr>
+        <tr><td>Stepan4ick</td><td>Project bootstrap and MVP-0: repository setup, v2 data model, baseline planner and the first working demo.</td></tr>
+        <tr><td>kkmlmust</td><td>Algorithm design and optimisation: greedy assignment, A* routing with closures, hill-climbing search and benchmark tuning.</td></tr>
+        <tr><td>BratishkaDurovaTg</td><td class="placeholder">Responsibilities and contribution to be filled in.</td></tr>
+        <tr><td>quaaow</td><td class="placeholder">Responsibilities and contribution to be confirmed.</td></tr>
+        <tr><td>Mikyss</td><td>Backend, frontend and DevOps: solver API, React/Vite UI, interactive canvas map, light/dark themes, CI/CD and server deployment.</td></tr>
       </tbody>
     </table>
     <p class="context">Submission repository <a href="https://github.com/Stepan4ii/Hackaton-ItAI">Stepan4ii/Hackaton-ItAI on GitHub</a>.</p>
-    <p class="context">Evaluation uses the shared <code>benchmarks_v2</code> suite. The web demo is part of the prototype.</p>
+    <p class="context">Evaluation uses the shared <code>benchmarks_v2</code> suite. The web demo and solver API are part of the prototype.</p>
   </section>
 </body>
 </html>
