@@ -18,8 +18,9 @@
 
 ## GitHub-настройка
 
-- URL, владелец и имя — ожидаются. Планируемая видимость GitHub — private.
-- Участники и их права — ожидаются. После приглашения зафиксировать фактические роли и статус доступа.
+- Репозиторий — [Stepan4ick/Hackaton-ItAI](https://github.com/Stepan4ick/Hackaton-ItAI), личный аккаунт `Stepan4ick`. Локальный `origin` указывает на этот репозиторий по HTTPS.
+- Проверка 2 декабря подтвердила анонимный доступ к пустому репозиторию. Владелец подтвердил переход на private. Первый пуш ожидает проверки новой видимости.
+- К приглашению с правами Collaborator: `kkmlmust`, `BratishkaDurovaTg`, `quaaow`. Приглашения и фактический доступ пока не подтверждены. Четвёртый участник будет добавлен позже.
 - PR-флоу — изменения через pull request в `main`. После первого пуша включить обязательный PR и запрет force-push, если это поддерживает план GitHub владельца. На GitHub Free для приватного репозитория этот порядок соблюдается командой через PR, без серверного принуждения. [Документация GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
 - CI — workflow `Python checks`, запуск на push и pull request в `main`. Начальная проверка импортирует пакет через `PYTHONPATH=src`. Python 3.13 возвращает ненулевой код при запуске `unittest` без найденных тестов. Удалённый запуск подтверждается после первого пуша.
 - Темы — `hackathon`, `scooter-rebalancing`, `routing`. Добавление ожидается.
