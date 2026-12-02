@@ -554,7 +554,7 @@ td small { display: block; margin-top: 2px; color: var(--faint); }
 }
 .file-name.empty { color: var(--faint); }
 .file-action { color: var(--muted); font-size: 11px; font-weight: 600; }
-.dialog-clear { justify-self: start; padding: 4px 0; font-size: 12px; }
+.dialog-hint { color: var(--faint); font-size: 11.5px; line-height: 1.5; }
 .dialog-error { color: var(--closed); font-size: 12.5px; line-height: 1.5; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 22px; }
 

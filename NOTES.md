@@ -4,7 +4,7 @@
 
 - Use English for project documentation, UI strings, code comments, demo data, and presentation materials.
 - The solver, model, and simulator use Python 3.13 and the standard library. They live in `src/scooter_rebalance/`. Use `snake_case` for Python modules and functions.
-- The frontend lives in `web/` and uses React 19 with Vite. JSON is the exchange format with Python.
+- The frontend lives in `web/` and uses React 19 with Vite. Uploaded scenarios are solved by `src/scooter_rebalance/api.py`; Vite proxies `/api` in development and nginx proxies it in production.
 - The `unittest` suite lives in `tests/` under `test_*.py`. CI workflows live in `.github/workflows/`.
 - Benchmark summaries and defense materials live in `docs/`. Generated run files go in `results/`.
 - The default branch is `main`. Name working branches `feat/<topic>`, `fix/<topic>`, or `docs/<topic>`. Make changes through pull requests after the initial push.

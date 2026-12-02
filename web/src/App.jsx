@@ -177,6 +177,39 @@ export default function App() {
     setDetailsOpen(false);
   }
 
+  async function solveScenario(caseData) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
+    let response;
+    try {
+      response = await fetch("/api/solve", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(caseData),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      throw new Error(error.name === "AbortError"
+        ? "The solver timed out."
+        : "Could not reach the solver API. Check that it is running and try again.");
+    } finally {
+      clearTimeout(timeout);
+    }
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // The server returned a non-JSON error; use the status below.
+    }
+    if (!response.ok) {
+      throw new Error(payload?.error || `Solver failed with HTTP ${response.status}`);
+    }
+    if (!payload?.solution || !Array.isArray(payload.solution.routes)) {
+      throw new Error("The solver returned an invalid solution.");
+    }
+    return payload;
+  }
+
   function loadImported(files) {
     setPresetIndex(null);
     setImported(files);
@@ -210,7 +243,7 @@ export default function App() {
   }
 
   const description = activePreset?.description
-    ?? (model ? `Imported scenario ${model.scenario.id}` : "Choose a built-in scenario or import JSON files.");
+    ?? (model ? `Solved scenario ${model.scenario.id}` : "Choose a built-in scenario or upload a scenario JSON.");
   const periodName = model
     ? (periodLabels[model.scenario.period] || model.scenario.period).replace(/^./, (letter) => letter.toUpperCase())
     : "";
@@ -379,6 +412,7 @@ export default function App() {
       <ImportDialog
         open={importOpen}
         onClose={() => setImportOpen(false)}
+        onSolve={solveScenario}
         onLoad={loadImported}
       />
       <DetailsDialog

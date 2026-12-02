@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { readTimeline } from "./model.js";
 
-const EMPTY = {case: null, solution: null, reroutes: null};
-
-export default function ImportDialog({open, onClose, onLoad}) {
+export default function ImportDialog({open, onClose, onSolve, onLoad}) {
   const dialogRef = useRef(null);
   const formRef = useRef(null);
-  const [draft, setDraft] = useState(EMPTY);
+  const [file, setFile] = useState(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (open && !dialog.open) {
-      setDraft(EMPTY);
+      setFile(null);
       setError("");
+      setBusy(false);
       formRef.current?.reset();
       dialog.showModal();
     } else if (!open && dialog.open) {
@@ -21,97 +21,87 @@ export default function ImportDialog({open, onClose, onLoad}) {
     }
   }, [open]);
 
-  async function pick(key, input) {
-    const file = input.files?.[0];
+  async function pick(input) {
+    const chosen = input.files?.[0];
     input.value = "";
-    if (!file) return;
+    if (!chosen) return;
     try {
-      const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
-      setDraft((current) => ({...current, [key]: {data, name: file.name}}));
+      const data = JSON.parse((await chosen.text()).replace(/^\uFEFF/, ""));
+      setFile({data, name: chosen.name});
       setError("");
     } catch {
-      setError(`Could not read JSON: ${file.name}`);
+      setError(`Could not read JSON: ${chosen.name}`);
     }
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
-    if (!draft.case || !draft.solution) {
-      setError("Select both the scenario and the solution JSON files.");
-      return;
-    }
+    if (!file || busy) return;
+    setBusy(true);
+    setError("");
     try {
-      readTimeline(draft.case.data, draft.solution.data, draft.reroutes?.data ?? null);
+      const result = await onSolve(file.data);
+      const imported = {
+        case: file.data,
+        solution: result.solution,
+        reroutes: result.reroutes,
+      };
+      readTimeline(imported.case, imported.solution, imported.reroutes);
+      onLoad(imported);
     } catch (err) {
-      setError(err.message);
-      return;
+      setError(err.message || "The solver could not solve this scenario.");
+      setBusy(false);
     }
-    onLoad({
-      case: draft.case.data,
-      solution: draft.solution.data,
-      reroutes: draft.reroutes?.data ?? null,
-      names: {
-        case: draft.case.name,
-        solution: draft.solution.name,
-        reroutes: draft.reroutes?.name ?? null,
-      },
-    });
   }
-
-  const fileRow = (key, label, hint) => (
-    <label className="file-row">
-      <span className="file-row-head">
-        {label}
-        {hint && <small>{hint}</small>}
-      </span>
-      <span className="file-picker">
-        <span className={`file-name ${draft[key] ? "" : "empty"}`}>
-          {draft[key]?.name ?? `Choose ${label.toLowerCase()} JSON`}
-        </span>
-        <span className="file-action">Browse</span>
-        <input
-          className="file-input"
-          type="file"
-          accept=".json,application/json"
-          onChange={(event) => pick(key, event.target)}
-        />
-      </span>
-    </label>
-  );
 
   return (
     <dialog
       ref={dialogRef}
       className="import-dialog"
       onClose={onClose}
+      onCancel={(event) => {
+        if (busy) event.preventDefault();
+      }}
       onClick={(event) => {
-        if (event.target === dialogRef.current) onClose();
+        if (event.target === dialogRef.current && !busy) onClose();
       }}
     >
-      <form ref={formRef} onSubmit={submit}>
+      <form ref={formRef} onSubmit={submit} aria-busy={busy}>
         <header className="dialog-head">
-          <h2>Import data</h2>
-          <p>Load a scenario, its solution, and an optional reroute log from disk.</p>
+          <h2>Solve a scenario</h2>
+          <p>Upload one benchmarks_v2 scenario JSON. The server runs the planner and returns routes and reroutes.</p>
         </header>
         <div className="dialog-body">
-          {fileRow("case", "Scenario", "required")}
-          {fileRow("solution", "Solution", "required")}
-          {fileRow("reroutes", "Reroute log", "optional")}
-          {draft.reroutes && (
-            <button
-              className="btn btn-ghost dialog-clear"
-              type="button"
-              onClick={() => setDraft((current) => ({...current, reroutes: null}))}
-            >
-              Remove reroute log
-            </button>
-          )}
+          <label className="file-row">
+            <span className="file-row-head">
+              Scenario JSON
+              <small>required</small>
+            </span>
+            <span className="file-picker">
+              <span className={`file-name ${file ? "" : "empty"}`}>
+                {file?.name ?? "Choose a scenario JSON"}
+              </span>
+              <span className="file-action">Browse</span>
+              <input
+                className="file-input"
+                type="file"
+                accept=".json,application/json"
+                disabled={busy}
+                onChange={(event) => pick(event.target)}
+              />
+            </span>
+          </label>
+          <p className="dialog-hint">
+            The four bundled scenarios load instantly. Custom scenarios need the solver API.
+          </p>
           {error && <p className="dialog-error" role="alert">{error}</p>}
         </div>
         <div className="dialog-actions">
-          <button className="btn btn-ghost" type="button" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" type="submit" disabled={!draft.case || !draft.solution}>
-            Load scenario
+          <button className="btn btn-ghost" type="button" onClick={onClose} disabled={busy}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" type="submit" disabled={!file || busy}>
+            {busy ? "Solving…" : "Solve and load"}
           </button>
         </div>
       </form>
