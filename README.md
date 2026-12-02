@@ -14,7 +14,15 @@ python -m compileall -q src
 python -m unittest discover -s tests -v
 ```
 
-На этапе каркаса доступны проверка компиляции и тест импорта пакета. Алгоритм и его тесты появятся в следующих изменениях.
+Для запуска на сценарии из материалов курса распакуйте архив в корень проекта и выполните команды.
+
+```powershell
+tar -xf benchmarks_v2.zip
+python -m scooter_rebalance benchmarks_v2/cases/edge_closure_detour.json --output results/detour.solution.json --reroutes results/detour.reroutes.json --report results/detour.report.json
+python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_detour.json results/detour.solution.json
+```
+
+В `solution.json` записаны остановки и пройденные рёбра. `reroutes.json` содержит журнал объездов, а `report.json` — времена, пробег и подробные маршрутные листы.
 
 Если у вас есть материалы курса, предоставленный файл `vizualizator.html` можно открыть в браузере уже сейчас. Он принимает JSON из набора `benchmarks_v2` и JSON решения. Материалы курса и результаты локальных прогонов хранятся отдельно от отслеживаемых файлов.
 
