@@ -24,7 +24,7 @@
 - The owner reported adding all four teammates. The recorded usernames are `kkmlmust`, `BratishkaDurovaTg`, and `quaaow`. The fourth teammate's username and invitation acceptance have not been independently verified.
 - GitHub personal repositories have one owner and a collaborator role with write access. Assignable repository Admin roles are available for organization-owned repositories. [GitHub documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository)
 - Use pull requests for routine changes to `main`. At the owner's request, the submission integration fast-forwarded `main` to include the synchronized feature branch. Branch protection is pending confirmation. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
-- The `Python checks` workflow runs on pushes to `main` and pull requests into `main`. Seven tests passed locally. The remote Actions status was not independently checked.
+- The `Python checks` workflow runs on pushes to `main` and pull requests into `main`. The suite has 47 tests locally; the remote Actions status was not independently checked.
 - The planned repository topics are `hackathon`, `scooter-rebalancing`, and `routing`.
 - The owner confirmed that GitHub is accepted for submission. Use the existing repository. Keep it private until the deadline and make it public afterward.
 
@@ -41,8 +41,10 @@
 - The greedy constructor matches surplus stations to deficits and ranks assignments by time or distance per scooter. Each transfer fits in one van and ends with a complete drop-off. Pickups draw from initial surpluses and drop-offs fill initial deficits, so operations across vans are compatible.
 - A* uses a lower bound computed by a reverse search in the original graph. Road closures preserve the bound. Route by time or distance and use the other metric to break ties.
 - The simulator considers only closure events that have occurred by the time a van attempts to enter its next edge. At the next junction, it recalculates the path if a closure affects the remaining segment. The solver logs the reroute and the official evaluator verifies the explicit path.
-- Hill climbing reorders transfers, moves them across vans, and tries exchanges. It accepts up to four improvements by default. Transfers remain indivisible pickup and drop-off pairs. Only feasible candidates compete on distance and then makespan.
-- `python -m scooter_rebalance.benchmarks benchmarks_v2` verifies the manifest's SHA-256 hashes and replays `greedy` with the actual explicit paths. The original manifest's 1,000 scenarios passed. See the [summary](docs/benchmark-results.md).
+- The production default is Greedy construction followed by simulated annealing (SA). Regret-2 + hill climbing remains available with `--optimizer hill-climb --initial regret`. The SA and Tabu implementations live in `metaheuristics.py`.
+- Hill climbing reorders transfers, moves them across vans, and tries exchanges. It accepts up to four improvements by default. Transfers remain indivisible pickup and drop-off pairs. Only feasible candidates compete on distance and then makespan. Greedy+HC is the historical 1,000-scenario result: 65,160.20 km, 35.64% below official Greedy.
+- Greedy+SA is the production default. On the same 1,000 scenarios it produced 64,006.19 km, 36.78% below official Greedy and 1.77% below Greedy+HC with the same initializer. Both runs passed the official evaluator. The 12-scenario initializer/Tabu experiments are in [experiments](docs/experiments.md).
+- `python -m scooter_rebalance.benchmarks benchmarks_v2` verifies the manifest's SHA-256 hashes and replays plans with the actual explicit paths. It remains a legacy official-evaluator comparison and now uses the default optimizer (Greedy+SA); `full_benchmark.py` reproduces the published 1,000-case HC/SA table.
 
 ## Web demo
 
@@ -53,4 +55,4 @@
 ## Defense
 
 - The team is Dior Armani Envelope. The editable slides link to the submission repository on GitHub and have placeholders for the fifth team member and actual contributions.
-- The [draft PDF](docs/defense-draft.pdf) is exported from the [HTML slides](docs/defense.html) with Chrome through Playwright. The Presentations and PDF skills informed layout and verification. Poppler renders all eight pages for visual checks. The [defense runbook](docs/defense-runbook.md) includes `edge_closure_detour`.
+- The [draft PDF](docs/defense-draft.pdf) is exported from the [HTML slides](docs/defense.html). Headless Chrome is available in the current environment; the Playwright browser package is not. Poppler renders all eight pages for visual checks. The [defense runbook](docs/defense-runbook.md) includes `edge_closure_detour`.
