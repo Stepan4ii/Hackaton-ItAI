@@ -31,4 +31,4 @@ A five-minute Q&A follows the talk.
 
 ## Source repository for submission
 
-The last slide links to [Stepan4ick/Hackaton-ItAI](https://github.com/Stepan4ick/Hackaton-ItAI). Merge the feature branch into `main` before submitting. Keep the repository private until the deadline and make it public afterward.
+The last slide links to [Stepan4ii/Hackaton-ItAI](https://github.com/Stepan4ii/Hackaton-ItAI). The submission code is on `main`. Keep the repository private until the deadline and make it public afterward.

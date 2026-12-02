@@ -19,12 +19,12 @@
 
 ## GitHub setup
 
-- [Stepan4ick/Hackaton-ItAI](https://github.com/Stepan4ick/Hackaton-ItAI) belongs to the personal account `Stepan4ick`. The local `origin` uses HTTPS.
+- [Stepan4ii/Hackaton-ItAI](https://github.com/Stepan4ii/Hackaton-ItAI) belongs to the `Stepan4ii` organization. The local `origin` uses the organization URL over HTTPS.
 - On December 2, the anonymous Git request required sign-in after the repository became private. The initial `main` push succeeded through Git Credential Manager. Development continued in `feat/routing-prototype`.
 - The owner reported adding all four teammates. The recorded usernames are `kkmlmust`, `BratishkaDurovaTg`, and `quaaow`. The fourth teammate's username and invitation acceptance have not been independently verified.
 - GitHub personal repositories have one owner and a collaborator role with write access. Assignable repository Admin roles are available for organization-owned repositories. [GitHub documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository)
-- Open changes to `main` through a pull request. The working branch has been pushed. The pull request and branch protection are pending confirmation. On GitHub Free, a private repository requires the team to follow the pull request workflow by agreement. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
-- The `Python checks` workflow runs on pushes to `main` and pull requests into `main`. Four tests passed locally. The remote Actions status was not independently checked.
+- Use pull requests for routine changes to `main`. At the owner's request, the submission integration fast-forwarded `main` to include the synchronized feature branch. Branch protection is pending confirmation. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)
+- The `Python checks` workflow runs on pushes to `main` and pull requests into `main`. Seven tests passed locally. The remote Actions status was not independently checked.
 - The planned repository topics are `hackathon`, `scooter-rebalancing`, and `routing`.
 - The owner confirmed that GitHub is accepted for submission. Use the existing repository. Keep it private until the deadline and make it public afterward.
 

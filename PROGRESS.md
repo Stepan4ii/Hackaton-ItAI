@@ -11,12 +11,13 @@ Updated December 2, 2026.
 - Implemented v2 parsing, greedy transfer assignment, A*, closure simulation, and exports for paths, route sheets, and reroutes. The official evaluator confirmed a complete plan for `edge_closure_detour` at 4.90 km and 8.00 minutes. The solver logged one detour.
 - Added hill climbing and evaluated all 1,000 scenarios independently. All plans were complete. Total distance fell by 35.64% against `greedy`. Mean makespan in Hard cases increased by 1.87 minutes. See [benchmark results](docs/benchmark-results.md).
 - Built the web demo for van loads, road events, and route sheets. The official evaluator checked the built-in scenario. Chrome checks covered file uploads, playback, and mobile layout.
-- Prepared an eight-slide deck, draft PDF, and 10-minute defense runbook for Dior Armani Envelope. Code and materials are in `feat/routing-prototype`.
+- Prepared an eight-slide deck, draft PDF, and 10-minute defense runbook for Dior Armani Envelope.
 - Translated the project files, demo data, and defense materials into English.
 - Added direct opening of `web/index.html` with automatic loading of the built-in demo.
 - Simplified the web layout and added four selectable scenarios. The official evaluator confirmed complete plans for all four.
 - Added a road closure stress test that replays the original dispatch assignments. The built-in examples show both a successful detour and a lost route. The test is available in the offline demo and as a separate CLI command.
 - Confirmed with the owner that the existing GitHub repository will be used for submission. Updated the defense materials with the GitHub link.
+- Updated `origin` after the transfer to `Stepan4ii`, synchronized the feature branch, and fast-forwarded `main`. Seven unit tests and nine control cases passed. The slides link to the organization repository.
 
 ## In progress
 
@@ -24,7 +25,7 @@ Updated December 2, 2026.
 
 ## Remaining
 
-- Open the pull request into `main` and check CI and branch settings on GitHub.
+- Check CI and branch settings on GitHub.
 - Confirm the participants' actual contributions and update the slides.
 - Use the GitHub repository linked in the slides and make it public after the deadline.
 
