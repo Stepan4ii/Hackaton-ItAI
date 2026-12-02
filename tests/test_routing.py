@@ -1,5 +1,7 @@
 import unittest
 
+from scooter_rebalance.improvement import improve
+
 from scooter_rebalance.model import Closure, Road, Scenario, Station, Truck
 from scooter_rebalance.routing import Router
 from scooter_rebalance.simulation import Simulator, Transfer
@@ -43,3 +45,24 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual(route.stops[1]["edge_ids"], ["AX", "XD"])
         self.assertEqual(route.minutes, 4)
         self.assertEqual(route.reroutes, [])
+
+    def test_local_search_can_exchange_transfers_between_trucks(self):
+        roads = [
+            Road("AB", "A", "B", 2, 2), Road("BA", "B", "A", 2, 2),
+            Road("AD", "A", "D", 1, 1), Road("BC", "B", "C", 1, 1),
+        ]
+        case = Scenario(
+            "swap", "morning", 30, frozenset("ABCD"), {road.id: road for road in roads},
+            {key: Station(key, *stock) for key, stock in {
+                "A": (6, 0), "B": (6, 0), "C": (100, 106), "D": (38, 44),
+            }.items()},
+            {"v0": Truck("A", 10), "v1": Truck("B", 10)}, (),
+        )
+        plan = {"v0": (Transfer("B", "C", 6),), "v1": (Transfer("A", "D", 6),)}
+        simulator = Simulator(case, Router(case))
+        original = simulator.results(plan, "time")
+        result = improve(simulator, plan, original, "time", max_moves=1)
+        self.assertEqual(sum(route.km for route in original.values()), 6)
+        self.assertEqual(sum(route.km for route in result.values()), 2)
+        self.assertEqual(result["v0"].stops[1]["station_id"], "D")
+        self.assertEqual(result["v1"].stops[1]["station_id"], "C")

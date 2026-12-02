@@ -19,13 +19,16 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True, help="Path for the evaluator solution JSON")
     parser.add_argument("--reroutes", type=Path, help="Optional separate JSON log of actual reroutes")
     parser.add_argument("--report", type=Path, help="Optional JSON with route sheets and score")
+    parser.add_argument("--moves", type=int, default=4, help="Maximum accepted hill-climbing moves (default: 4)")
     args = parser.parse_args(argv)
+    if args.moves < 0:
+        parser.error("--moves must be nonnegative")
     paths = [path.resolve() for path in (args.case, args.output, args.reroutes, args.report) if path]
     if len(set(paths)) != len(paths):
         parser.error("Input, solution, reroute and report paths must be different")
     try:
         scenario = parse_case(json.loads(args.case.read_text(encoding="utf-8-sig")))
-        solution, reroutes, report = solve(scenario)
+        solution, reroutes, report = solve(scenario, max_moves=args.moves)
         write_json(args.output, solution)
         if args.reroutes:
             write_json(args.reroutes, reroutes)

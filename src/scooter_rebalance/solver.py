@@ -1,5 +1,6 @@
 """Build complete alternatives and route them over the road graph."""
 
+from .improvement import improve, score
 from .routing import Router
 from .simulation import InfeasiblePlan, Simulator, Transfer, export_results
 
@@ -44,13 +45,7 @@ def greedy_plan(scenario, router, mode, prefer_distance):
     return {key: tuple(transfers) for key, transfers in plan.items()}
 
 
-def score(results):
-    return round(sum(route.km for route in results.values()), 9), round(max(
-        route.minutes for route in results.values()), 9
-    )
-
-
-def solve(scenario):
+def solve(scenario, max_moves=4):
     router = Router(scenario)
     simulator = Simulator(scenario, router)
     best = None
@@ -61,8 +56,10 @@ def solve(scenario):
                 results = simulator.results(plan, mode)
             except InfeasiblePlan:
                 continue
-            if best is None or score(results) < score(best):
-                best = results
+            if best is None or score(results) < score(best[2]):
+                best = mode, plan, results
     if best is None:
         raise InfeasiblePlan("No complete plan meets the deadline after road closures")
-    return export_results(scenario, best)
+    mode, plan, results = best
+    results = improve(simulator, plan, results, mode, max_moves)
+    return export_results(scenario, results)
