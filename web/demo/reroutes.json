@@ -1,0 +1,20 @@
+{
+  "reroutes": [
+    {
+      "at_minute": 2.4,
+      "truck_id": "v0",
+      "node_id": "J",
+      "station_id": "Площадь",
+      "closed_edge_ids": [
+        "J_K"
+      ],
+      "old_edge_ids": [
+        "J_K"
+      ],
+      "new_edge_ids": [
+        "J_R",
+        "R_K"
+      ]
+    }
+  ]
+}

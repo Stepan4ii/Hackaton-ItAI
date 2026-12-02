@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "id": "riverside_morning",
+  "difficulty": "demo",
+  "period": "morning",
+  "day_type": "weekday",
+  "deadline_minutes": 180,
+  "synthetic": true,
+  "distance_model": "weighted_graph",
+  "nodes": [
+    {"id": "A", "x_km": 0.1, "y_km": 1.2},
+    {"id": "J", "x_km": 1.7, "y_km": 1},
+    {"id": "K", "x_km": 3.5, "y_km": 1.2},
+    {"id": "B", "x_km": 2.6, "y_km": 2.6},
+    {"id": "R", "x_km": 2.6, "y_km": 0}
+  ],
+  "edges": [
+    {"id": "A_J", "from": "A", "to": "J", "distance_km": 1.7, "travel_minutes": {"morning": 2.4, "daytime": 2.2, "evening": 3.5, "night": 1.9}},
+    {"id": "J_A", "from": "J", "to": "A", "distance_km": 1.7, "travel_minutes": {"morning": 2.6, "daytime": 2.2, "evening": 3.1, "night": 1.9}},
+    {"id": "J_K", "from": "J", "to": "K", "distance_km": 1.9, "travel_minutes": {"morning": 2.1, "daytime": 2.8, "evening": 4.1, "night": 2.0}},
+    {"id": "K_J", "from": "K", "to": "J", "distance_km": 1.9, "travel_minutes": {"morning": 2.3, "daytime": 2.7, "evening": 4.2, "night": 2.0}},
+    {"id": "J_R", "from": "J", "to": "R", "distance_km": 1.4, "travel_minutes": {"morning": 2.5, "daytime": 2.3, "evening": 2.7, "night": 1.8}},
+    {"id": "R_J", "from": "R", "to": "J", "distance_km": 1.4, "travel_minutes": {"morning": 2.4, "daytime": 2.4, "evening": 2.6, "night": 1.8}},
+    {"id": "R_K", "from": "R", "to": "K", "distance_km": 1.6, "travel_minutes": {"morning": 2.6, "daytime": 2.5, "evening": 2.8, "night": 1.9}},
+    {"id": "K_R", "from": "K", "to": "R", "distance_km": 1.6, "travel_minutes": {"morning": 2.7, "daytime": 2.5, "evening": 2.8, "night": 1.9}},
+    {"id": "B_K", "from": "B", "to": "K", "distance_km": 1.8, "travel_minutes": {"morning": 3.2, "daytime": 3.0, "evening": 3.9, "night": 2.1}},
+    {"id": "K_B", "from": "K", "to": "B", "distance_km": 1.8, "travel_minutes": {"morning": 3.1, "daytime": 2.9, "evening": 3.7, "night": 2.1}}
+  ],
+  "stations": [
+    {"id": "Набережная", "node_id": "A", "available": 26, "target": 20},
+    {"id": "Городской парк", "node_id": "B", "available": 32, "target": 25},
+    {"id": "Площадь", "node_id": "K", "available": 92, "target": 105}
+  ],
+  "trucks": [
+    {"id": "v0", "start_node_id": "A", "capacity": 10, "initial_load": 0},
+    {"id": "v1", "start_node_id": "B", "capacity": 10, "initial_load": 0}
+  ],
+  "events": [{"at_minute": 1.4, "edge_ids": ["J_K", "K_J"]}]
+}
