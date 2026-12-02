@@ -1,50 +1,122 @@
-# Scooter Rebalancing
+<p align="center">
+  <img src="docs/figures/app.png" alt="Scooter Rebalancing dashboard showing a route map with a closed road, a van detour, run distance and road events" width="100%">
+</p>
 
-A prototype for the Introduction to AI hackathon at Innopolis University. It redistributes scooters across stations before the next time window, reduces total van distance, and demonstrates rerouting after a road closure.
+<h1 align="center">Scooter Rebalancing</h1>
 
-The planner and simulator run on Python 3.13 in `src/scooter_rebalance/`. The demo in `web/` loads scenario and solution JSON files and runs on HTML, CSS, and JavaScript. The `unittest` suite lives in `tests/`.
+<p align="center"><em>Van routing and road-closure simulation for the Introduction to AI hackathon at Innopolis University.</em></p>
+
+<p align="center">
+  <a href="https://github.com/Stepan4ii/Hackaton-ItAI/actions/workflows/ci.yml"><img src="https://github.com/Stepan4ii/Hackaton-ItAI/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a5d8b2?style=flat-square" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/python-3.13-a5d8b2?style=flat-square" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/react-19-a5d8b2?style=flat-square" alt="React 19">
+  <img src="https://img.shields.io/badge/vite-7-a5d8b2?style=flat-square" alt="Vite 7">
+</p>
+
+## Overview
+
+The project takes a `benchmarks_v2` scenario — road network, station stock, targets, vans and service window — and produces a dispatch plan: which scooters each van picks up and drops off, and which roads it travels. The plan is then replayed in a browser, including live detours when a road closes.
+
+- **Planner.** Greedy assignment followed by hill-climbing local search. Distance is optimised first, fleet finish time breaks ties.
+- **Routing.** A* over the directed graph with road closures, van capacity, station stock and deadlines.
+- **Playback.** Vans move along explicit edge paths; closures, detours, loads and station counts update over time.
+- **Stress test.** Closes one additional road direction per trial and reports whether the original plan still finishes.
+- **Static web app.** React 19 + Vite. The production build is plain HTML/CSS/JS with no backend.
 
 ## Quick start
 
-Run these PowerShell commands from the repository root.
+Requirements: **Python 3.13** for the planner and **Node 22+** for the web demo. The Python side uses only the standard library.
 
-```powershell
-$env:PYTHONPATH = 'src'
-python -m compileall -q src
-python -m unittest discover -s tests -v
+### Solver
+
+```bash
+export PYTHONPATH=src
+python3 -m compileall -q src
+python3 -m unittest discover -s tests -v
 ```
 
-To solve a course benchmark, extract its archive in the repository root and run the solver and evaluator.
+On PowerShell, set `$env:PYTHONPATH = 'src'` instead.
 
-```powershell
+### Web demo
+
+```bash
+cd web
+npm install
+npm run dev
+# http://localhost:5173
+```
+
+The Road closure preset loads automatically. Switch between the four built-in scenarios, press **Play**, or scrub the timeline. **Import** loads a scenario, solution and optional reroute log from disk. **Details** opens route sheets and the closure stress test.
+
+To build the static site:
+
+```bash
+npm run build     # writes web/dist/
+npm run preview   # serves the build locally
+```
+
+## Solve a benchmark
+
+Course materials are not committed. Extract the benchmark archive in the repository root first.
+
+```bash
 tar -xf benchmarks_v2.zip
-python -m scooter_rebalance benchmarks_v2/cases/edge_closure_detour.json --output results/detour.solution.json --reroutes results/detour.reroutes.json --report results/detour.report.json
-python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_detour.json results/detour.solution.json
+python3 -m scooter_rebalance benchmarks_v2/cases/edge_closure_detour.json \
+  --output results/detour.solution.json \
+  --reroutes results/detour.reroutes.json \
+  --report results/detour.report.json
+python3 benchmarks_v2/benchmark.py evaluate \
+  benchmarks_v2/cases/edge_closure_detour.json results/detour.solution.json
 ```
 
-The solution lists stops and the edges traveled. The reroute log records detours. The report includes travel times, distance, and detailed route sheets.
+The solution lists stops and traveled edges. The reroute log records detours. The report includes travel times, distance and route sheets.
 
-Run `python -m scooter_rebalance.benchmarks benchmarks_v2` to generate `results/comparison.csv` and `results/summary.json`. Use `--pattern 'edge_*'` to run the nine control scenarios. See the [benchmark summary](docs/benchmark-results.md) for the published dataset results.
+Run the whole dataset:
+
+```bash
+python3 -m scooter_rebalance.benchmarks benchmarks_v2
+```
+
+This writes `results/comparison.csv` and `results/summary.json`. Add `--pattern 'edge_*'` for the nine control scenarios. Published numbers are in [docs/benchmark-results.md](docs/benchmark-results.md).
 
 ## Road closure stress test
 
-The stress test takes an existing dispatch plan and closes one directed road at a chosen minute in each trial. It tests roads the reference plan would enter at or after that minute. It keeps existing closures, van assignments, and stop order. A* can still find detours at junctions. The report shows the change in distance and fleet finish time for completed trials, and the reason a trial failed. The results describe this dispatch plan under the tested incidents. To run it on a bundled example:
+The stress test keeps the existing closures, van assignments and stop order, then closes one directed road at a chosen minute in each trial. A* may still find a detour at a junction. The report shows the distance and finish-time change for completed trials and the failure reason otherwise.
 
-```powershell
-$env:PYTHONPATH = 'src'
-python -m scooter_rebalance.stress web/demo/case.json --at-minute 1.4 --output results/stress.json
+```bash
+export PYTHONPATH=src
+python3 -m scooter_rebalance.stress web/demo/case.json --at-minute 1.4 --output results/stress.json
 ```
 
-## Web demo
+## CI and deployment
 
-Open `web/index.html` in a browser, choose a scenario, and select **Play**. The Road closure preset loads automatically. The road closes at minute 1.4 and the van takes a detour from the junction at minute 2.4. Compare it with Open roads, Capacity limit, and Evening traffic.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
 
-To play back a benchmark, open **Import files** and select its scenario, solution, and reroute log. Open **Route sheets** for the full stop sequence. Course materials and generated run results are kept out of Git.
+1. compiles and tests the Python package;
+2. regenerates `web/src/demoPresets.js` and fails if the committed data is stale;
+3. installs, builds and uploads the React app;
+4. deploys `web/dist/` to nginx over SSH on pushes to `main` when the `DEPLOY_ENABLED` repository variable is set.
 
-Open **Road closure stress test** to compare additional closures in any built-in scenario.
+Production is `https://introtoai.mikyss.ru` (pending server availability). Setup, secrets and TLS steps are in [docs/HOSTING.md](docs/HOSTING.md); the nginx config is in [`deploy/`](deploy/).
 
-## Team and project status
+## Project layout
 
-The team is Dior Armani Envelope. See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), and [NOTES.md](NOTES.md) for the scope, status, and decisions. The [draft slides](docs/defense-draft.pdf) and [defense runbook](docs/defense-runbook.md) are in `docs/`.
+```text
+src/scooter_rebalance/   planner, simulator, A*, stress test, CLI
+tests/                   unittest suite
+web/                     React + Vite demo
+web/demo/                source scenarios and the preset generator
+web/src/                 UI, canvas map, generated presets
+docs/                    hosting, benchmarks, defense material
+deploy/                  nginx site config
+.github/workflows/       CI/CD
+```
+
+## Team and project records
+
+The team is **Dior Armani Envelope**. Scope, status and decisions are in [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md) and [NOTES.md](NOTES.md). The defense material lives in [docs/defense.html](docs/defense.html), [docs/defense-draft.pdf](docs/defense-draft.pdf) and [docs/defense-runbook.md](docs/defense-runbook.md).
+
+## License
 
 The team code is available under the [MIT License](LICENSE).
