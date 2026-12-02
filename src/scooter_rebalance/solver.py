@@ -212,7 +212,7 @@ def plan_routes(scenario, router, max_moves=4):
 
 
 def solve(
-    scenario, max_moves=4, optimizer="hill-climb", initial="regret", *,
+    scenario, max_moves=4, optimizer="sa", initial="greedy", *,
     seed=0, initial_temperature=0.01, minimum_temperature=1e-4, cooling=0.95,
     iterations_per_temperature=20, max_iterations=1000, max_evaluations=20000,
     tabu_tenure=7,

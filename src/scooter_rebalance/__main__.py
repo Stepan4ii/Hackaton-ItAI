@@ -20,10 +20,10 @@ def main(argv=None):
     parser.add_argument("--reroutes", type=Path, help="Optional separate JSON log of actual reroutes")
     parser.add_argument("--report", type=Path, help="Optional JSON with route sheets and score")
     parser.add_argument("--moves", type=int, default=4, help="Maximum accepted hill-climbing moves (hill-climb only; default: 4)")
-    parser.add_argument("--optimizer", choices=("hill-climb", "sa", "tabu"), default="hill-climb",
-                        help="Search method (default: hill-climb)")
-    parser.add_argument("--initial", choices=("greedy", "regret"), default="regret",
-                        help="Initial constructor for sa/tabu (default: regret)")
+    parser.add_argument("--optimizer", choices=("hill-climb", "sa", "tabu"), default="sa",
+                        help="Search method (default: sa)")
+    parser.add_argument("--initial", choices=("greedy", "regret"), default="greedy",
+                        help="Initial constructor for sa/tabu (default: greedy)")
     parser.add_argument("--seed", type=int, default=0, help="Random seed for sa (default: 0)")
     parser.add_argument("--temperature", type=float, default=0.01, help="SA initial temperature")
     parser.add_argument("--min-temperature", type=float, default=1e-4, help="SA minimum temperature")
