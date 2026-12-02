@@ -1,16 +1,17 @@
-name: Python checks
+name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  python-checks:
+  checks:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: src
@@ -23,3 +24,57 @@ jobs:
         run: python -m compileall -q src
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Check demo data is current
+        run: |
+          python web/demo/build_bundle.py
+          git diff --exit-code -- web/src/demoPresets.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci
+      - name: Build frontend
+        working-directory: web
+        run: npm run build
+      - name: Upload site
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: web/dist
+          retention-days: 7
+
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://introtoai.mikyss.ru
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/dist
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || 22 }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+      - name: Upload site
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || 22 }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/var/www/introtoai' }}
+        run: rsync -az --delete -e "ssh -p $DEPLOY_PORT" web/dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+      - name: Check the live site
+        run: curl -fsS --retry 5 --retry-delay 3 https://introtoai.mikyss.ru/ | grep -q 'Scooter Rebalancing'

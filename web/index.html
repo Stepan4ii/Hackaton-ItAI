@@ -4,107 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Scooter Rebalancing</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="demo/bundle.js" defer></script>
-  <script src="app.js" defer></script>
+  <meta name="description" content="Interactive demo of scooter rebalancing and van rerouting under road closures.">
+  <meta name="theme-color" content="#0a0b0a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Scooter Rebalancing">
+  <meta property="og:description" content="Interactive demo of scooter rebalancing and van rerouting under road closures.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://introtoai.mikyss.ru/">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Dior Armani Envelope</div>
-      <details id="import-panel" class="import-panel">
-        <summary><span class="import-icon" aria-hidden="true">↑</span> Import files</summary>
-        <div class="files">
-          <label>Scenario<input id="case" type="file" accept=".json,application/json"></label>
-          <label>Solution<input id="solution" type="file" accept=".json,application/json"></label>
-          <div>
-            <label>Reroute log <small>optional</small><input id="reroutes" type="file" accept=".json,application/json"></label>
-            <button id="clear-log" class="plain" type="button" hidden>Clear log</button>
-          </div>
-        </div>
-      </details>
-    </div>
-  </header>
-
-  <main>
-    <header class="page-header">
-      <h1>Scooter Rebalancing</h1>
-      <dl class="case-meta" id="case-meta" hidden>
-        <div><dt>Demand window</dt><dd id="case-period"></dd></div>
-        <div><dt>Deadline</dt><dd id="case-deadline"></dd></div>
-      </dl>
-    </header>
-    <section class="scenario-picker" aria-labelledby="scenario-heading">
-      <h2 id="scenario-heading">Scenarios</h2>
-      <div id="presets" class="presets" role="group" aria-labelledby="scenario-heading"></div>
-      <p id="scenario">Choose an example or import a scenario and solution from disk.</p>
-      <p id="status" role="status"></p>
-    </section>
-
-    <div class="workspace">
-      <section class="panel map-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Route map</h2>
-            <p class="map-note">Station labels show current stock / target.</p>
-          </div>
-          <div class="legend">
-            <span class="closed">Closed road</span>
-            <span class="detour">Detour</span>
-            <span id="traffic-legend" class="traffic" hidden>Heavy traffic</span>
-          </div>
-        </div>
-        <canvas id="map" aria-label="Road network and van positions"></canvas>
-        <div class="controls">
-          <button id="play" class="primary" type="button" disabled>Play</button>
-          <button id="reset" class="plain" type="button" disabled>Reset</button>
-          <label class="sr-only" for="seek">Simulation time</label>
-          <input id="seek" type="range" min="0" max="0" step="0.01" value="0" disabled>
-          <output id="clock" for="seek">0.00 min</output>
-          <label class="sr-only" for="speed">Playback speed</label>
-          <select id="speed" aria-label="Playback speed">
-            <option value="1">1×</option><option value="2">2×</option>
-            <option value="4">4×</option><option value="8">8×</option>
-          </select>
-        </div>
-      </section>
-
-      <aside class="panel activity">
-        <div class="panel-header"><h2>Run summary</h2><span id="plan-result" class="plan-result" hidden></span></div>
-        <dl class="metrics">
-          <div class="metric-distance"><dt>Total distance</dt><dd id="distance">—</dd></div>
-          <div><dt>Finish time</dt><dd id="makespan">—</dd></div>
-          <div><dt>Final deficit</dt><dd id="deficit">—</dd></div>
-          <div><dt>Reroutes</dt><dd id="reroute-count">—</dd></div>
-        </dl>
-        <div class="fleet-section"><h3>Vans</h3><div id="fleet" class="fleet"></div></div>
-        <div class="event-section">
-          <h3>Road events</h3>
-          <ol id="events"></ol>
-        </div>
-      </aside>
-    </div>
-
-    <div class="detail-panels">
-      <details id="stress-panel" class="panel routes-panel" hidden>
-        <summary>Road closure stress test</summary>
-        <div class="stress-content">
-          <p id="stress-summary"></p>
-          <div class="stress-table-wrap" id="stress-table">
-            <table>
-              <thead>
-                <tr><th scope="col">Road</th><th scope="col">Outcome</th><th scope="col">Distance change</th><th scope="col">Finish time change</th></tr>
-              </thead>
-              <tbody id="stress-trials"></tbody>
-            </table>
-          </div>
-        </div>
-      </details>
-      <details class="panel routes-panel">
-        <summary>Route sheets</summary>
-        <div id="routes" class="routes"></div>
-      </details>
-    </div>
-  </main>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

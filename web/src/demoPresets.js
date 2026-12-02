@@ -1095,3 +1095,5 @@ const demoPresets = [
     }
   }
 ];
+
+export default demoPresets;

@@ -1,11 +1,30 @@
 # Web Demo
 
-The HTML, CSS, and JavaScript visualizer shows van movements and loads, station counts, road closures, and route sheets. It takes a scenario and a solution with explicit paths as JSON files. You can also load a separate reroute log.
+React 19 + Vite front end for the scooter rebalancing demo. It shows van movements, station stock, closures, detours, run metrics, route sheets and a closure stress test. Scenarios are bundled at build time; the import dialog loads a scenario, solution and optional reroute log as JSON.
 
-Open `index.html` in your browser. Select Road closure, Open roads, Capacity limit, or Evening traffic, then select **Play**. A short description explains what changes in each run. Keep the files in `web/` together when moving or sharing the demo.
+## Development
 
-Before playback, the visualizer checks edge connectivity and availability, capacity, station stock, and deadlines. Use the official `benchmark.py` for submission results.
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:5173
+```
 
-For a built-in scenario, open **Road closure stress test** to see how individual closures at minute 1.4 affect the same van assignments and stop order. **Open roads** shows the cost of closing J → K. **Road closure** shows what happens if a second closure blocks the detour.
+## Production build
 
-After updating the base scenario or preset definitions, regenerate `demo/bundle.js` from the repository root with `$env:PYTHONPATH = 'src'` and `python web/demo/build_bundle.py`.
+```bash
+npm run build    # writes dist/
+npm run preview  # serves dist/ locally
+```
+
+`dist/` is what the deploy workflow uploads to the server.
+
+## Demo data
+
+Fixtures live in `demo/`. After changing the base scenario or the solver, regenerate the bundled presets from the repository root:
+
+```bash
+PYTHONPATH=src python3 web/demo/build_bundle.py
+```
+
+CI fails if `src/demoPresets.js` is stale.
