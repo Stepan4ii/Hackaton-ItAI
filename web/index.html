@@ -9,11 +9,11 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
-    <header class="page-header">
-      <h1>Scooter Rebalancing</h1>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Dior Armani Envelope</div>
       <details id="import-panel" class="import-panel">
-        <summary>Import files</summary>
+        <summary><span class="import-icon" aria-hidden="true">↑</span> Import files</summary>
         <div class="files">
           <label>Scenario<input id="case" type="file" accept=".json,application/json"></label>
           <label>Solution<input id="solution" type="file" accept=".json,application/json"></label>
@@ -23,10 +23,19 @@
           </div>
         </div>
       </details>
-    </header>
+    </div>
+  </header>
 
+  <main>
+    <header class="page-header">
+      <h1>Scooter Rebalancing</h1>
+      <dl class="case-meta" id="case-meta" hidden>
+        <div><dt>Demand window</dt><dd id="case-period"></dd></div>
+        <div><dt>Deadline</dt><dd id="case-deadline"></dd></div>
+      </dl>
+    </header>
     <section class="scenario-picker" aria-labelledby="scenario-heading">
-      <h2 id="scenario-heading">Choose a scenario</h2>
+      <h2 id="scenario-heading">Scenarios</h2>
       <div id="presets" class="presets" role="group" aria-labelledby="scenario-heading"></div>
       <p id="scenario">Choose an example or import a scenario and solution from disk.</p>
       <p id="status" role="status"></p>
@@ -63,7 +72,7 @@
       <aside class="panel activity">
         <div class="panel-header"><h2>Run summary</h2><span id="plan-result" class="plan-result" hidden></span></div>
         <dl class="metrics">
-          <div><dt>Total distance</dt><dd id="distance">—</dd></div>
+          <div class="metric-distance"><dt>Total distance</dt><dd id="distance">—</dd></div>
           <div><dt>Finish time</dt><dd id="makespan">—</dd></div>
           <div><dt>Final deficit</dt><dd id="deficit">—</dd></div>
           <div><dt>Reroutes</dt><dd id="reroute-count">—</dd></div>
@@ -76,10 +85,26 @@
       </aside>
     </div>
 
-    <details class="panel routes-panel">
-      <summary>Route sheets</summary>
-      <div id="routes" class="routes"></div>
-    </details>
+    <div class="detail-panels">
+      <details id="stress-panel" class="panel routes-panel" hidden>
+        <summary>Road closure stress test</summary>
+        <div class="stress-content">
+          <p id="stress-summary"></p>
+          <div class="stress-table-wrap" id="stress-table">
+            <table>
+              <thead>
+                <tr><th scope="col">Road</th><th scope="col">Outcome</th><th scope="col">Distance change</th><th scope="col">Finish time change</th></tr>
+              </thead>
+              <tbody id="stress-trials"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <details class="panel routes-panel">
+        <summary>Route sheets</summary>
+        <div id="routes" class="routes"></div>
+      </details>
+    </div>
   </main>
 </body>
 </html>

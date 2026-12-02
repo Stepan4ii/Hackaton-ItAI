@@ -5,6 +5,10 @@ from pathlib import Path
 
 from scooter_rebalance.model import parse_case
 from scooter_rebalance.solver import solve
+from scooter_rebalance.stress import stress_test
+
+
+STRESS_MINUTE = 1.4
 
 
 def build_presets(base):
@@ -38,7 +42,8 @@ def build_presets(base):
     ]
     presets = []
     for label, description, case in definitions:
-        solution, reroutes, _ = solve(parse_case(case))
+        scenario = parse_case(case)
+        solution, reroutes, _ = solve(scenario)
         presets.append({
             "label": label,
             "description": description,
@@ -46,6 +51,7 @@ def build_presets(base):
             "solution": solution,
             "reroutes": reroutes,
             "congestedEdgeIds": congested if case is evening else [],
+            "stress": stress_test(scenario, STRESS_MINUTE),
         })
     return presets
 

@@ -15,6 +15,7 @@ Updated December 2, 2026.
 - Translated the project files, demo data, and defense materials into English.
 - Added direct opening of `web/index.html` with automatic loading of the built-in demo.
 - Simplified the web layout and added four selectable scenarios. The official evaluator confirmed complete plans for all four.
+- Added a road closure stress test that replays the original dispatch assignments. The built-in examples show both a successful detour and a lost route. The test is available in the offline demo and as a separate CLI command.
 - Confirmed with the owner that the existing GitHub repository will be used for submission. Updated the defense materials with the GitHub link.
 
 ## In progress

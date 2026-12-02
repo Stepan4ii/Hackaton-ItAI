@@ -45,8 +45,8 @@ def greedy_plan(scenario, router, mode, prefer_distance):
     return {key: tuple(transfers) for key, transfers in plan.items()}
 
 
-def solve(scenario, max_moves=4):
-    router = Router(scenario)
+def plan_routes(scenario, router, max_moves=4):
+    """Choose a routing mode and a complete set of transfer assignments."""
     simulator = Simulator(scenario, router)
     best = None
     for mode in ("time", "distance"):
@@ -62,4 +62,9 @@ def solve(scenario, max_moves=4):
         raise InfeasiblePlan("No complete plan meets the deadline after road closures")
     mode, plan, results = best
     results = improve(simulator, plan, results, mode, max_moves)
+    return mode, plan, results
+
+
+def solve(scenario, max_moves=4):
+    _, _, results = plan_routes(scenario, Router(scenario), max_moves)
     return export_results(scenario, results)

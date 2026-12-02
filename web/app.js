@@ -3,7 +3,13 @@
 const byId = (id) => document.getElementById(id);
 const canvas = byId("map");
 const context = canvas.getContext("2d");
-const colours = ["#167755", "#3452be", "#8d4eaa", "#af5a26", "#166d83"];
+const colours = ["#adf094", "#81d8f2", "#c5acff", "#ffcb74", "#ef9ecd"];
+const mapStyles = getComputedStyle(canvas);
+const roadColours = {
+  closed: mapStyles.getPropertyValue("--map-closed").trim(),
+  detour: mapStyles.getPropertyValue("--map-detour").trim(),
+  traffic: mapStyles.getPropertyValue("--map-traffic").trim(),
+};
 const fileKeys = ["case", "solution", "reroutes"];
 const format = new Intl.NumberFormat("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const periodLabels = {morning: "morning", daytime: "daytime", evening: "evening", night: "night"};
@@ -191,10 +197,43 @@ function setupDetails() {
       const van = model.fleet.find((truck) => truck.id === event.truck_id);
       description = van.name + " takes a detour from " + event.node_id;
     }
-    const item = node("li", format.format(event.at_minute) + " min · " + description);
+    const item = node("li");
+    item.append(node("span", format.format(event.at_minute) + " min", "event-minute"),
+      node("span", description, "event-label"));
     item.dataset.kind = event.kind;
     events.append(item);
     viewRows.events.push({event, item});
+  }
+}
+
+function setupStress(report) {
+  const panel = byId("stress-panel");
+  panel.hidden = !report;
+  const rows = byId("stress-trials");
+  rows.replaceChildren();
+  if (!report) return;
+
+  const completed = report.trials.filter((trial) => trial.complete).length;
+  const summary = report.trials.length
+    ? completed + " of " + report.trials.length + " trials finished within " +
+      format.format(report.deadline_minutes) + " min."
+    : "The reference routes enter no roads at or after this minute.";
+  byId("stress-summary").textContent = "Each trial closes one road direction at minute " +
+    format.format(report.at_minute) + " and keeps the original van assignments and stop order. " + summary;
+  byId("stress-table").hidden = !report.trials.length;
+
+  const delta = (value, units) => (value > 0 ? "+" : "") + format.format(value) + " " + units;
+  for (const trial of report.trials) {
+    const row = node("tr");
+    const road = model.roads.get(trial.edge_id);
+    const label = node("th", road ? road.from + " → " + road.to : trial.edge_id);
+    label.scope = "row";
+    const outcome = node("td", trial.complete ? "Finished" : "Could not finish");
+    if (!trial.complete) outcome.append(node("small", trial.reason));
+    row.append(label, outcome,
+      node("td", trial.complete ? delta(trial.distance_delta_km, "km") : "—"),
+      node("td", trial.complete ? delta(trial.finish_delta_minutes, "min") : "—"));
+    rows.append(row);
   }
 }
 
@@ -211,7 +250,7 @@ function layout(width, height) {
   const minY = Math.min(...ys);
   const spanX = Math.max(...xs) - minX;
   const spanY = Math.max(...ys) - minY;
-  const scale = Math.min((width - 72) / (spanX || 1), (height - 72) / (spanY || 1));
+  const scale = Math.min((width - 84) / (spanX || 1), (height - 112) / (spanY || 1));
   return new Map(entries.map((entry, index) => [entry.id, [
     (width - spanX * scale) / 2 + (xs[index] - minX) * scale,
     (height - spanY * scale) / 2 + (ys[index] - minY) * scale,
@@ -221,6 +260,7 @@ function layout(width, height) {
 function line(from, to, colour, weight, dashed = false) {
   context.strokeStyle = colour;
   context.lineWidth = weight;
+  context.lineCap = "round";
   context.setLineDash(dashed ? [7, 5] : []);
   context.beginPath();
   context.moveTo(...from);
@@ -238,13 +278,41 @@ function dot(x, y, radius, colour) {
 
 function mapLabel(text, x, y, width, colour, font) {
   context.font = font;
-  const textWidth = context.measureText(text).width;
-  const left = x + textWidth + 12 <= width ? x + 8 : Math.max(4, x - textWidth - 8);
-  context.lineWidth = 3;
-  context.strokeStyle = "#f0f5f0";
+  const textWidth = Math.min(width - 12, context.measureText(text).width);
+  const left = Math.min(width - textWidth - 6, Math.max(6, x - textWidth / 2));
+  context.lineWidth = 4;
+  context.strokeStyle = "#112e25";
   context.fillStyle = colour;
-  context.strokeText(text, left, y, width - left - 4);
-  context.fillText(text, left, y, width - left - 4);
+  context.strokeText(text, left, y, textWidth);
+  context.fillText(text, left, y, textWidth);
+}
+
+function stationLabel(name, amount, target, x, y, width) {
+  const stock = amount + "/" + target;
+  const belowTarget = amount < target;
+  context.font = "600 12px system-ui";
+  const stockWidth = context.measureText(stock).width + 13;
+  const labelWidth = Math.min(width - 14, context.measureText(name).width + stockWidth + 24);
+  const left = Math.min(width - labelWidth - 7, Math.max(7, x - labelWidth / 2));
+  const top = y - 38;
+
+  context.beginPath();
+  context.roundRect(left, top, labelWidth, 24, 7);
+  context.fillStyle = "#173a2d";
+  context.fill();
+  context.strokeStyle = "#577a66";
+  context.lineWidth = 1;
+  context.stroke();
+
+  const stockLeft = left + labelWidth - stockWidth - 4;
+  context.beginPath();
+  context.roundRect(stockLeft, top + 3, stockWidth, 18, 5);
+  context.fillStyle = belowTarget ? "#5d3930" : "#315b43";
+  context.fill();
+  context.fillStyle = "#f2faf3";
+  context.fillText(name, left + 9, top + 16, labelWidth - stockWidth - 19);
+  context.fillStyle = belowTarget ? "#ffd0bc" : "#d8f5b5";
+  context.fillText(stock, stockLeft + 6, top + 16);
 }
 
 function drawMap() {
@@ -269,9 +337,12 @@ function drawMap() {
     const detour = edges.some((edge) => highlighted.has(edge.id));
     const traffic = edges.some((edge) => congested.has(edge.id));
     const active = activeSegments.findIndex((segment) => segment && edges.includes(segment.edge));
-    const colour = closed ? "#ab3d2c" : detour ? "#6a4fb7" : traffic ? "#9c610a"
-      : active >= 0 ? model.fleet[active].colour : "#a8b8ae";
-    line(positions.get(from), positions.get(to), colour, closed || detour || traffic || active >= 0 ? 3 : 1.75, closed);
+    const start = positions.get(from);
+    const finish = positions.get(to);
+    const colour = closed ? roadColours.closed : detour ? roadColours.detour : traffic ? roadColours.traffic
+      : active >= 0 ? model.fleet[active].colour : null;
+    line(start, finish, colour ? "#315747" : "#628776", colour ? 6 : 2);
+    if (colour) line(start, finish, colour, 3, closed);
   }
   const parked = new Map(Array.from(model.stations, ([id, station]) => [id, station.available]));
   for (const visit of model.visits) {
@@ -281,20 +352,17 @@ function drawMap() {
   const labelled = new Set();
   for (const [id, station] of model.stations) {
     const [x, y] = positions.get(station.node_id);
-    dot(x, y, 7, "#fff");
-    dot(x, y, 4, "#52645d");
+    dot(x, y, 7, "#c8e8d1");
+    dot(x, y, 4, "#244e3b");
     labelled.add(station.node_id);
     if (model.stations.size <= 24) {
-      const amount = parked.get(id);
-      const label = id + "  " + amount + "/" + station.target;
-      const colour = amount < station.target ? "#8f3526" : "#243a31";
-      mapLabel(label, x, y - 10, width, colour, "600 12px system-ui");
+      stationLabel(id, parked.get(id), station.target, x, y, width);
     }
   }
   for (const [id, [x, y]] of positions) {
     if (labelled.has(id)) continue;
-    dot(x, y, 3, "#778b80");
-    if (model.nodes.size <= 10) mapLabel(id, x, y - 7, width, "#52645d", "11px system-ui");
+    dot(x, y, 3.5, "#a9c5b4");
+    if (model.nodes.size <= 10) mapLabel(id, x, y - 11, width, "#c0d8c8", "600 11px system-ui");
   }
   const groupedVans = new Map();
   for (const [index, truck] of model.fleet.entries()) {
@@ -308,14 +376,23 @@ function drawMap() {
       y = from[1] + (to[1] - from[1]) * part;
     }
     const positionKey = Math.round(x / 8) + ":" + Math.round(y / 8);
-    const groupIndex = groupedVans.get(positionKey) || 0;
-    groupedVans.set(positionKey, groupIndex + 1);
-    const offset = groupIndex * 12;
-    const markerX = x + offset + 8 < width ? x + offset : x - offset;
-    dot(markerX, y, 8, "#fff");
-    dot(markerX, y, 6, truck.colour);
-    const labelY = groupIndex ? y - 22 - groupIndex * 12 : y + 17;
-    mapLabel(truck.name, x, Math.max(12, labelY), width, truck.colour, "700 11px system-ui");
+    const group = groupedVans.get(positionKey) || [];
+    group.push({truck, x, y});
+    groupedVans.set(positionKey, group);
+  }
+  for (const group of groupedVans.values()) {
+    const {x, y, truck} = group[0];
+    const halfSpan = (group.length - 1) * 8;
+    const center = Math.min(width - 10 - halfSpan, Math.max(10 + halfSpan, x));
+    for (const [index, item] of group.entries()) {
+      const markerX = center - halfSpan + index * 16;
+      dot(markerX, y, 9.5, "#102e23");
+      dot(markerX, y, 7, item.truck.colour);
+      dot(markerX, y, 2, "#143429");
+    }
+    const label = group.length === 1 ? truck.name : group.length + " vans";
+    const labelOffset = width < 420 ? 32 : 23;
+    mapLabel(label, center, y + labelOffset, width, "#edf8ed", "700 11px system-ui");
   }
 }
 
@@ -374,9 +451,11 @@ function refresh() {
   const canPlay = Boolean(model?.end);
   byId("play").disabled = byId("reset").disabled = byId("seek").disabled = !canPlay;
   byId("seek").max = model?.end || 0;
+  byId("case-meta").hidden = !model;
+  byId("case-period").textContent = model ? periodLabels[model.scenario.period] || model.scenario.period : "";
+  byId("case-deadline").textContent = model ? model.scenario.deadline_minutes + " min" : "";
   byId("scenario").textContent = activePreset?.description ?? (model
-    ? "Imported scenario " + model.scenario.id + " · " + (periodLabels[model.scenario.period] || model.scenario.period) +
-      " · deadline " + model.scenario.deadline_minutes + " min"
+    ? "Imported scenario " + model.scenario.id
     : "Choose an example or import a scenario and solution from disk.");
   byId("traffic-legend").hidden = !activePreset?.congestedEdgeIds.length;
   const result = byId("plan-result");
@@ -388,6 +467,7 @@ function refresh() {
   byId("deficit").textContent = model ? String(model.deficit) : "—";
   byId("reroute-count").textContent = model && selected.reroutes ? String(model.reroutes.length) : "—";
   setupDetails();
+  setupStress(model && activePreset?.stress);
   render();
 }
 

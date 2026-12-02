@@ -14,6 +14,8 @@ python benchmarks_v2/benchmark.py evaluate benchmarks_v2/cases/edge_closure_deto
 
 In `web/index.html`, open **Import files**. Load `edge_closure_detour.json`, `detour.solution.json`, and `detour.reroutes.json`. Close the import panel and verify 4.90 km, 8.00 minutes, zero remaining deficit, and one reroute. Select **Play**. Road X-D closes at minute one. At minute two, the first van reaches X and takes the X-C-D detour. At the end, show the station counts, empty vans, and route sheets.
 
+For an optional 30-second extension, select **Open roads** and open **Road closure stress test**. Closing J → K at minute 1.4 adds 1.10 km and 3.00 minutes. Switch to **Road closure** with the panel open to show how another closure can break the only remaining detour. Each row keeps the planned pickup and drop-off sequence and reruns the same A* routing policy with one additional directed closure.
+
 ## Ten-minute schedule
 
 | Time | What to cover |

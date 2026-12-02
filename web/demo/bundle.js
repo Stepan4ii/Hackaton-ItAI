@@ -265,7 +265,26 @@ const demoPresets = [
         }
       ]
     },
-    "congestedEdgeIds": []
+    "congestedEdgeIds": [],
+    "stress": {
+      "case_id": "riverside_morning",
+      "at_minute": 1.4,
+      "deadline_minutes": 180,
+      "baseline_distance_km": 6.5,
+      "baseline_finish_minutes": 7.5,
+      "trials": [
+        {
+          "edge_id": "J_R",
+          "complete": false,
+          "reason": "v0: no open path from J to Town Square"
+        },
+        {
+          "edge_id": "R_K",
+          "complete": false,
+          "reason": "v0: no open path from J to Town Square"
+        }
+      ]
+    }
   },
   {
     "label": "Open roads",
@@ -506,7 +525,22 @@ const demoPresets = [
     "reroutes": {
       "reroutes": []
     },
-    "congestedEdgeIds": []
+    "congestedEdgeIds": [],
+    "stress": {
+      "case_id": "riverside_open_roads",
+      "at_minute": 1.4,
+      "deadline_minutes": 180,
+      "baseline_distance_km": 5.4,
+      "baseline_finish_minutes": 4.5,
+      "trials": [
+        {
+          "edge_id": "J_K",
+          "complete": true,
+          "distance_delta_km": 1.1,
+          "finish_delta_minutes": 3.0
+        }
+      ]
+    }
   },
   {
     "label": "Capacity limit",
@@ -763,7 +797,38 @@ const demoPresets = [
     "reroutes": {
       "reroutes": []
     },
-    "congestedEdgeIds": []
+    "congestedEdgeIds": [],
+    "stress": {
+      "case_id": "riverside_capacity_limit",
+      "at_minute": 1.4,
+      "deadline_minutes": 180,
+      "baseline_distance_km": 12.6,
+      "baseline_finish_minutes": 12.6,
+      "trials": [
+        {
+          "edge_id": "A_J",
+          "complete": false,
+          "reason": "v1: no open path from A to Town Square"
+        },
+        {
+          "edge_id": "J_A",
+          "complete": false,
+          "reason": "v1: no open path from K to Waterfront"
+        },
+        {
+          "edge_id": "J_K",
+          "complete": true,
+          "distance_delta_km": 2.2,
+          "finish_delta_minutes": 3.0
+        },
+        {
+          "edge_id": "K_J",
+          "complete": true,
+          "distance_delta_km": 1.1,
+          "finish_delta_minutes": 2.8
+        }
+      ]
+    }
   },
   {
     "label": "Evening traffic",
@@ -1008,6 +1073,25 @@ const demoPresets = [
     "congestedEdgeIds": [
       "J_K",
       "K_J"
-    ]
+    ],
+    "stress": {
+      "case_id": "riverside_evening_traffic",
+      "at_minute": 1.4,
+      "deadline_minutes": 10,
+      "baseline_distance_km": 6.5,
+      "baseline_finish_minutes": 9.0,
+      "trials": [
+        {
+          "edge_id": "J_R",
+          "complete": false,
+          "reason": "v0: deadline exceeded on J_K"
+        },
+        {
+          "edge_id": "R_K",
+          "complete": false,
+          "reason": "v0: deadline exceeded on J_K"
+        }
+      ]
+    }
   }
 ];
