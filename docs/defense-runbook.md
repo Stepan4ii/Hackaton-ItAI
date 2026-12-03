@@ -1,10 +1,12 @@
 # Dior Armani Envelope Defense
 
-Open the [editable slides](defense.html) in a browser. Before exporting, fill in the fifth team member and confirm everyone's contribution. Record any inactive team members as such. The slides link to the submission repository on GitHub. Print to PDF with backgrounds, the CSS page size, and headers and footers turned off. Use the team name for the Moodle PDF filename.
+Open the [editable slides](defense.html) in a browser. The slides link to the submission repository on GitHub and the hosted live demo at [introtoai.mikyss.ru](https://introtoai.mikyss.ru). Print to PDF with backgrounds, the CSS page size, and headers and footers turned off. Use the team name for the Moodle PDF filename.
 
 ## Prepare the live demo
 
-Start the solver API in one terminal:
+You can present directly from the hosted production deployment at [https://introtoai.mikyss.ru](https://introtoai.mikyss.ru), or run the app locally as a fallback.
+
+To run locally, start the solver API in one terminal:
 
 ```powershell
 $env:PYTHONPATH = 'src'
@@ -48,4 +50,4 @@ A five-minute Q&A follows the talk.
 
 ## Source repository for submission
 
-The last slide links to [Stepan4ii/Hackaton-ItAI](https://github.com/Stepan4ii/Hackaton-ItAI). The submission changes are on `feat/regret-k-greedy`; the owner merges them into `main` before publishing. Keep the repository private until the deadline and make it public afterward.
+The last slide links to [Stepan4ii/Hackaton-ItAI](https://github.com/Stepan4ii/Hackaton-ItAI) and the hosted demo at [introtoai.mikyss.ru](https://introtoai.mikyss.ru). The planner and benchmark updates from `feat/regret-k-greedy` (PR #1) are merged into `main`. Keep the repository private until the deadline and make it public afterward.
