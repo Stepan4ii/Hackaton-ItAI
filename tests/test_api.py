@@ -59,6 +59,25 @@ class SolverApiTest(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertIn("error", payload)
 
+    def test_stress_returns_closure_trials(self):
+        status, payload = self.request("/api/stress", {"case": CASE, "at_minute": 1.4})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["case_id"], CASE["id"])
+        self.assertEqual(payload["at_minute"], 1.4)
+        self.assertIsInstance(payload["trials"], list)
+        self.assertTrue(payload["trials"])
+
+    def test_stress_rejects_invalid_minute(self):
+        for bad_minute in (0, -1, True, CASE["deadline_minutes"], "1.4"):
+            status, payload = self.request("/api/stress", {"case": CASE, "at_minute": bad_minute})
+            self.assertEqual(status, 422)
+            self.assertIn("error", payload)
+
+    def test_stress_rejects_missing_case(self):
+        status, payload = self.request("/api/stress", {"at_minute": 1.4})
+        self.assertEqual(status, 422)
+        self.assertIn("error", payload)
+
 
 if __name__ == "__main__":
     unittest.main()
