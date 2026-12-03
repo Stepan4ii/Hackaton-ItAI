@@ -79,6 +79,7 @@ curl -s -X POST -H 'Content-Type: application/json' \
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/solve` | Parse the scenario, run the planner and A*, return `solution`, `reroutes` and `report` |
+| `POST` | `/api/stress` | Run a road-closure stress test for `{"case": ..., "at_minute": ...}` and return per-edge trials |
 | `GET` | `/api/health` | Liveness check for nginx and CI |
 
 Request bodies are limited to 2 MB. The server binds to `127.0.0.1`; nginx exposes it under `/api/`.
