@@ -142,7 +142,7 @@ def _destination_move(plan, replacements, signature, kind):
     if not changes:
         return None
 
-    candidate = plan | changes
+    candidate = {**plan, **changes}
     if _has_duplicate_transfers(candidate):
         return None
     if _plan_totals(candidate, "origin") != _plan_totals(plan, "origin"):
@@ -402,7 +402,8 @@ def _apply(simulator, plan, results, move, mode):
             updated[truck_id] = simulator.route(truck_id, transfers, mode)
         except InfeasiblePlan:
             return None
-    return results | updated
+    # Dict merge keeps the API compatible with the VPS's Python 3.8.
+    return {**results, **updated}
 
 
 def objective_delta(current, candidate):
