@@ -19,18 +19,18 @@ Updated December 3, 2026.
 - Confirmed with the owner that the existing GitHub repository will be used for submission. Updated the defense materials with the GitHub link.
 - Updated `origin` after the transfer to `Stepan4ii`, synchronized the feature branch, and fast-forwarded `main`. Seven unit tests and nine control cases passed. The slides link to the organization repository.
 - Added Regret-2 construction, simulated annealing, Tabu search, a 1,000-case Greedy+HC/SA comparison, and the preliminary 12-scenario experiments. Selected Greedy+SA as the CLI/API default; the suite has 47 tests. See [benchmark results](docs/benchmark-results.md) and [experiments](docs/experiments.md).
+- Merged the planner and benchmark updates into `main` in pull request #1. All 47 tests and nine control cases passed locally.
+- Recorded `quaaow`'s contributions from commit `c0baeb0` on the team slide.
 
 ## In progress
 
-- Final publication audit: Greedy+SA default, benchmark attribution, reproduction docs, and defense slides/PDF.
-- Confirming team details for the submission slides.
+- Confirming `BratishkaDurovaTg`'s contribution for the submission slides.
 
 ## Remaining
 
-- Merge the publication branch into `main`, push, and check CI and branch settings on GitHub.
-- Confirm the participants' actual contributions and update the slides.
+- Fill in `BratishkaDurovaTg`'s contribution and export the final PDF under the team name for Moodle.
 - Make the GitHub repository linked in the slides public after the deadline.
 
 ## Blockers
 
-- The owner manages GitHub settings in the browser. The `gh` CLI is unavailable. The remaining teammate's username and participant contributions are pending. The draft deck has placeholders for those details.
+- `BratishkaDurovaTg`'s contribution needs confirmation from the team. The draft deck leaves that entry open.

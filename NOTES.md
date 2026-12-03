@@ -54,5 +54,5 @@
 
 ## Defense
 
-- The team is Dior Armani Envelope. The editable slides link to the submission repository on GitHub and have placeholders for the fifth team member and actual contributions.
+- The team is Dior Armani Envelope. The editable slides link to the submission repository on GitHub. Commit `c0baeb0` documents `quaaow`'s road closure stress testing, routing regression tests, and redesign of the original web demo. The slide still needs `BratishkaDurovaTg`'s confirmed contribution.
 - The [draft PDF](docs/defense-draft.pdf) is exported from the [HTML slides](docs/defense.html). Headless Chrome is available in the current environment; the Playwright browser package is not. Poppler renders all eight pages for visual checks. The [defense runbook](docs/defense-runbook.md) includes `edge_closure_detour`.
