@@ -580,6 +580,31 @@ td small { display: block; margin-top: 2px; color: var(--faint); }
 .dialog-hint { color: var(--faint); font-size: 11.5px; line-height: 1.5; }
 .dialog-error { color: var(--closed); font-size: 12.5px; line-height: 1.5; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 22px; }
+.stress-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stress-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.stress-minute {
+  width: 84px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 12.5px/1.2 var(--mono);
+}
+.stress-minute:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 1023px) {
   .layout { grid-template-columns: 1fr; }

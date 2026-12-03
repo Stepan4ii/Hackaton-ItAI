@@ -117,6 +117,7 @@ function EventsCard({model, minute}) {
 export default function App() {
   const [presetIndex, setPresetIndex] = useState(0);
   const [imported, setImported] = useState(null);
+  const [customStress, setCustomStress] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsTab, setDetailsTab] = useState("routes");
@@ -129,7 +130,7 @@ export default function App() {
   const activePreset = presetIndex === null ? null : demoPresets[presetIndex] ?? null;
   const source = activePreset ?? imported;
   const hasLog = Boolean(source?.reroutes);
-  const stress = activePreset?.stress ?? null;
+  const stress = customStress ?? activePreset?.stress ?? null;
 
   const {model, error} = useMemo(() => {
     if (!source) return {model: null, error: null};
@@ -174,7 +175,43 @@ export default function App() {
   function choosePreset(index) {
     setPresetIndex(index);
     setImported(null);
+    setCustomStress(null);
     setDetailsOpen(false);
+  }
+
+  async function runStressTest(atMinute) {
+    if (!source) throw new Error("Load a scenario first.");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
+    let response;
+    try {
+      response = await fetch("/api/stress", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({case: source.case, at_minute: atMinute}),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      throw new Error(error.name === "AbortError"
+        ? "The stress test timed out."
+        : "Could not reach the solver API. Check that it is running and try again.");
+    } finally {
+      clearTimeout(timeout);
+    }
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // The server returned a non-JSON error; use the status below.
+    }
+    if (!response.ok) {
+      throw new Error(payload?.error || `Stress test failed with HTTP ${response.status}`);
+    }
+    if (!payload || !Array.isArray(payload.trials)) {
+      throw new Error("The solver returned an invalid stress test report.");
+    }
+    setCustomStress(payload);
+    return payload;
   }
 
   async function solveScenario(caseData) {
@@ -213,6 +250,7 @@ export default function App() {
   function loadImported(files) {
     setPresetIndex(null);
     setImported(files);
+    setCustomStress(null);
     setImportOpen(false);
     setDetailsOpen(false);
   }
@@ -420,6 +458,7 @@ export default function App() {
         onClose={() => setDetailsOpen(false)}
         model={model}
         stress={stress}
+        onRunStress={source ? runStressTest : null}
         tab={detailsTab}
         onTabChange={setDetailsTab}
       />
