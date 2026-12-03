@@ -21,16 +21,16 @@ Updated December 3, 2026.
 - Added Regret-2 construction, simulated annealing, Tabu search, a 1,000-case Greedy+HC/SA comparison, and the preliminary 12-scenario experiments. Selected Greedy+SA as the CLI/API default; the suite has 47 tests. See [benchmark results](docs/benchmark-results.md) and [experiments](docs/experiments.md).
 - Merged the planner and benchmark updates into `main` in pull request #1. All 47 tests and nine control cases passed locally.
 - Recorded `quaaow`'s contributions from commit `c0baeb0` on the team slide.
+- Filled in `BratishkaDurovaTg`'s contribution on the team slide, added the live demo link (`https://introtoai.mikyss.ru`) to the defense deck, aligned the defense runbook after PR #1, and re-exported `docs/defense-draft.pdf`.
 
 ## In progress
 
-- Confirming `BratishkaDurovaTg`'s contribution for the submission slides.
+- Final Moodle upload and defense preparation.
 
 ## Remaining
 
-- Fill in `BratishkaDurovaTg`'s contribution and export the final PDF under the team name for Moodle.
 - Make the GitHub repository linked in the slides public after the deadline.
 
 ## Blockers
 
-- `BratishkaDurovaTg`'s contribution needs confirmation from the team. The draft deck leaves that entry open.
+- None.
